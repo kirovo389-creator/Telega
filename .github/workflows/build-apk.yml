@@ -26,7 +26,7 @@ permissions:
 
 # Prevent duplicate runs from piling up and cap any stuck Android tooling.
 concurrency:
-  group: telega-apk-build
+  group: telega-apk-build-v2
   cancel-in-progress: false
 
 jobs:
@@ -58,6 +58,15 @@ jobs:
             echo "is_beta=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Restore verified native libraries for unchanged release inputs
+        if: steps.mode.outputs.is_beta == 'false'
+        run: |
+          if bash scripts/restore-native.sh "$RUNNER_TEMP/telega-native"; then
+            echo "ORG_GRADLE_PROJECT_telegaNativeDir=$RUNNER_TEMP/telega-native" >> "$GITHUB_ENV"
+          else
+            echo "::notice::Native inputs changed or restore unavailable. Building all ABIs from source."
+          fi
+
       - name: Prepare Telega application identity
         run: |
           set -euo pipefail
@@ -76,6 +85,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - uses: gradle/actions/setup-gradle@v4
+
       - name: Install Android SDK components
         run: |
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -91,7 +102,7 @@ jobs:
       - name: Build selected APK
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon ":TMessagesProj_App:${{ steps.mode.outputs.gradle_task }}"
+          ./gradlew --no-daemon --build-cache --profile ":TMessagesProj_App:${{ steps.mode.outputs.gradle_task }}"
 
       - name: Verify and prepare APK for distribution
         env:
@@ -107,6 +118,9 @@ jobs:
           fi
           cp "$APK_PATH" "$APK_NAME"
           test -s "$APK_NAME"
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            unzip -tq "$APK_NAME" "lib/$abi/libtmessages.49.so"
+          done
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           "$APKSIGNER" verify --verbose "$APK_NAME"
 
