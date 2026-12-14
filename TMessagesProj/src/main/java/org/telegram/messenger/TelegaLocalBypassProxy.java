@@ -924,13 +924,11 @@ public final class TelegaLocalBypassProxy {
                 cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"),
                         new IvParameterSpec(iv));
 
-                // In MTProto obfuscated2, bytes 0..55 are the clear key/IV seed.
-                // Encryption starts at byte 56. Decrypt only that 8-byte header here;
-                // consuming all 64 bytes would advance CTR by 56 extra bytes and corrupt
-                // every subsequent MTProto packet even though the SOCKS/WSS probe passes.
-                byte[] encryptedHeader = Arrays.copyOfRange(init, 56, INIT_SIZE);
-                byte[] plainHeader = cipher.update(encryptedHeader);
-                if (plainHeader == null || plainHeader.length != INIT_SIZE - 56) return null;
+                // Connection.cpp advances AES-CTR over all 64 bytes, then copies only
+                // the last eight ciphertext bytes into the transmitted header.
+                byte[] decoded = cipher.update(init);
+                if (decoded == null || decoded.length != INIT_SIZE) return null;
+                byte[] plainHeader = Arrays.copyOfRange(decoded, 56, INIT_SIZE);
 
                 int transport = 0;
                 if (plainHeader[0] == (byte) 0xef && plainHeader[1] == (byte) 0xef
@@ -944,9 +942,8 @@ public final class TelegaLocalBypassProxy {
                     transport = PADDED_INTERMEDIATE;
                 }
                 if (transport == 0) return null;
-                int dc = Math.abs((int) ByteBuffer.wrap(plainHeader, 4, 2)
-                        .order(ByteOrder.LITTLE_ENDIAN).getShort());
-                if (!((dc >= 1 && dc <= 5) || dc == 203)) return null;
+                // Without a proxy secret, bytes 60-61 are random. The SOCKS
+                // destination has already been checked by resolveRoute().
                 return new MtProtoInit(cipher, transport);
             } catch (Exception error) {
                 throw new IOException("Не удалось разобрать заголовок MTProto", error);

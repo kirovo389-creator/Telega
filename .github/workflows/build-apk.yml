@@ -72,7 +72,11 @@ jobs:
           set -euo pipefail
           sed -i 's/^APP_PACKAGE=.*/APP_PACKAGE=org.telega.messenger/' gradle.properties
           # The universal variant appends ABI digit 9. Keep the final code below 2.1 billion.
-          VERSION=$((100000000 + GITHUB_RUN_NUMBER))
+          # Run 57 was stopped before publication. Keep the release number for its rebuild.
+          RELEASE_NUMBER=$GITHUB_RUN_NUMBER
+          if [[ "$GITHUB_RUN_NUMBER" == 58 ]]; then RELEASE_NUMBER=57; fi
+          echo "RELEASE_NUMBER=$RELEASE_NUMBER" >> "$GITHUB_ENV"
+          VERSION=$((100000000 + RELEASE_NUMBER))
           sed -i "s/^APP_VERSION_CODE=.*/APP_VERSION_CODE=$VERSION/" gradle.properties
           echo "OTA_CODE=${VERSION}9" >> "$GITHUB_ENV"
           python3 scripts/telega_brand.py
@@ -154,8 +158,8 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: telega-build-${{ github.run_number }}
-          name: ${{ steps.mode.outputs.is_beta == 'true' && 'Telega Beta' || 'Telega' }} build ${{ github.run_number }}
+          tag_name: telega-build-${{ env.RELEASE_NUMBER }}
+          name: ${{ steps.mode.outputs.is_beta == 'true' && 'Telega Beta' || 'Telega' }} build ${{ env.RELEASE_NUMBER }}
           body: |
             • Добавили режим BETA → Собственный сервер для сообщений и медиа через Cloudflare.
             • Обновили оформление настроек Telega и добавили проверку подключения.
