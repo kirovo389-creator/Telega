@@ -11,7 +11,6 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
@@ -28,17 +27,16 @@ public class TelegaLocalBypassSettingsActivity extends BaseFragment {
     private static final int MATCH = LinearLayout.LayoutParams.MATCH_PARENT;
     private static final int WRAP = LinearLayout.LayoutParams.WRAP_CONTENT;
 
-    private Context context;
-    private TextCheckCell toggle;
+    private TextCheckCell toggle, cloud;
+    private int revision;
     private TextView connectButton;
     private TextView status;
 
     @Override
     public View createView(Context context) {
-        this.context = context;
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
         actionBar.setAllowOverlayTitle(true);
-        actionBar.setTitle("Без VPN");
+        actionBar.setTitle("BETA • Подключение");
         actionBar.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
         actionBar.setTitleColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         actionBar.setItemsColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText), false);
@@ -64,18 +62,41 @@ public class TelegaLocalBypassSettingsActivity extends BaseFragment {
         root.addView(scroll, LayoutHelper.createFrame(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
-        content.addView(sectionTitle("ОБХОД БЛОКИРОВОК"));
+        LinearLayout banner = new LinearLayout(context);
+        banner.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable gradient = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF174379, 0xFF14647E});
+        gradient.setCornerRadius(AndroidUtilities.dp(22));
+        banner.setBackground(gradient);
+        content.addView(banner, lp(MATCH, WRAP, 16, 8, 16, 8));
+        TextView label = text("TELEGA   /   BETA", 12, 1f);
+        label.setTextColor(0xFFA8EEFF);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        banner.addView(label, lp(MATCH, WRAP, 20, 20, 20, 6));
+        TextView title = text("Без VPN", 26, 1f);
+        title.setTextColor(Color.WHITE);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        banner.addView(title, lp(MATCH, WRAP, 20, 0, 20, 6));
+        TextView lead = text("Выбери маршрут для сообщений и медиа. Остальные приложения продолжат работать как обычно.", 15, 1f);
+        lead.setTextColor(0xFFE0F5FF);
+        banner.addView(lead, lp(MATCH, WRAP, 20, 0, 20, 20));
+
+        content.addView(sectionTitle("МАРШРУТ TELEGRAM"));
         LinearLayout card = newCard(context);
         content.addView(card, lp(MATCH, WRAP, 16, 0, 16, 0));
-
+        cloud = new TextCheckCell(context);
+        cloud.setTextAndCheck("Собственный сервер", false, true);
+        cloud.setColorfullIcon(0xFFFF8126, R.drawable.telega_ic_wind);
+        cloud.setOnClickListener(v -> selectRoute(true));
+        card.addView(cloud, lp(MATCH, WRAP, 0, 0, 0, 0));
         toggle = new TextCheckCell(context);
-        toggle.setTextAndCheck("Автоматический обход", TelegaSettings.isLocalBypassEnabled(), true);
-        toggle.setColorfullIcon(0xFF52798B, R.drawable.telega_ic_wind);
-        toggle.setOnClickListener(v -> onToggle());
+        toggle.setTextAndCheck("Автовыбор", false, false);
+        toggle.setColorfullIcon(0xFF3688F5, R.drawable.telega_ic_robot);
+        toggle.setOnClickListener(v -> selectRoute(false));
         card.addView(toggle, lp(MATCH, WRAP, 0, 0, 0, 0));
 
         connectButton = new TextView(context);
-        connectButton.setText("Подключить");
+        connectButton.setText("Проверить подключение");
         connectButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
         connectButton.setTypeface(Typeface.DEFAULT_BOLD);
         connectButton.setGravity(Gravity.CENTER);
@@ -84,10 +105,10 @@ public class TelegaLocalBypassSettingsActivity extends BaseFragment {
                 AndroidUtilities.dp(16), AndroidUtilities.dp(13));
         GradientDrawable connectBackground = new GradientDrawable();
         connectBackground.setColor(0xFF3688F5);
-        connectBackground.setCornerRadius(AndroidUtilities.dp(12));
+        connectBackground.setCornerRadius(AndroidUtilities.dp(18));
         connectButton.setBackground(connectBackground);
         connectButton.setVisibility(TelegaSettings.isLocalBypassEnabled() ? View.VISIBLE : View.GONE);
-        connectButton.setOnClickListener(v -> onConnect());
+        connectButton.setOnClickListener(v -> verify());
         card.addView(connectButton, lp(MATCH, WRAP, 12, 10, 12, 0));
 
         status = text(TelegaLocalBypassProxy.getStatusText(), 14, 0.66f);
@@ -102,166 +123,90 @@ public class TelegaLocalBypassSettingsActivity extends BaseFragment {
                 AndroidUtilities.dp(16), AndroidUtilities.dp(14));
         content.addView(details, lp(MATCH, WRAP, 16, 0, 16, 0));
         TextView description = text(
-                "Telega поднимает локальный SOCKS5-прокси внутри собственного процесса " +
-                "и направляет через него соединения Telegram по защищённому WebSocket-транспорту.\n\n" +
-                "Отдельный VPN не создаётся. MordaTG не устанавливается и не запускается, " +
-                "а его уведомления и фоновые службы не используются. При выключении режима " +
-                "восстанавливаются обычные настройки прокси Telega.",
+                "Собственный сервер передаёт зашифрованные сообщения и медиа через Cloudflare. Cloudflare видит IP-адрес и время подключения.\n\n" +
+                "Автовыбор использует другие маршруты, включая сторонние серверы. Одновременно работает только один режим.\n\n" +
+                "Выключи оба режима, чтобы вернуться к обычному подключению и прежним настройкам прокси.",
                 14, 0.82f);
         description.setLineSpacing(AndroidUtilities.dp(3), 1f);
         details.addView(description, lp(MATCH, WRAP, 0, 0, 0, 0));
 
         TextView note = text(
-                "Доступность обходных маршрутов зависит от текущей сети и блокировок. " +
-                "Если соединение не установится, выключи режим и проверь обычные настройки прокси.",
+                "Звонки, внешние сайты и некоторые файлы могут идти другим маршрутом или быть недоступны. Работоспособность зависит от сети.",
                 13, 0.55f);
         note.setPadding(AndroidUtilities.dp(32), AndroidUtilities.dp(12),
                 AndroidUtilities.dp(32), AndroidUtilities.dp(8));
         note.setLineSpacing(AndroidUtilities.dp(2), 1f);
         content.addView(note, lp(MATCH, WRAP, 0, 0, 0, 0));
+        refresh();
         return fragmentView;
     }
 
-    private void onToggle() {
-        if (toggle == null) return;
-        boolean enabled = !TelegaSettings.isLocalBypassEnabled();
-        boolean succeeded = TelegaLocalBypassProxy.setEnabled(enabled);
-        boolean actual = succeeded && enabled;
-        toggle.setChecked(actual);
-        if (connectButton != null) {
-            connectButton.setVisibility(actual ? View.VISIBLE : View.GONE);
-            connectButton.setText("Подключить");
-            connectButton.setEnabled(true);
-        }
-        if (!succeeded) {
-            if (status != null) {
-                status.setText(TelegaLocalBypassProxy.getStatusText());
-            }
-            toast("Не удалось запустить локальный прокси. Обычные настройки сохранены.", true);
-        } else if (enabled) {
-            if (status != null) {
-                status.setText("Проверяю WSS-маршрут и сессию Telegram…");
-            }
-            TelegaLocalBypassProxy.checkLocalEndpoint(TelegaLocalBypassProxy.getPort(), elapsed -> {
-                if (!TelegaSettings.isLocalBypassEnabled()) return;
-                if (elapsed <= 0) {
-                    String routeError = TelegaLocalBypassProxy.getLastRouteError();
-                    String failure = "Маршрут Telegram не подтверждён. Обход выключен, чтобы не показывать ложное подключение."
-                            + (routeError == null || routeError.isEmpty() ? " Проверь сеть и повтори подключение."
-                            : "\nПричина: " + routeError);
-                    TelegaLocalBypassProxy.setEnabled(false);
-                    if (toggle != null) toggle.setChecked(false);
-                    if (connectButton != null) {
-                        connectButton.setVisibility(View.VISIBLE);
-                        connectButton.setText("Подключить");
-                    }
-                    if (status != null) status.setText(failure);
-                    if (context != null) toast("Маршрут Telegram не ответил; обход выключен.", true);
-                    return;
-                }
-                if (status == null || context == null) return;
-                confirmNativeSession(TelegaLocalBypassProxy.getPort(), elapsed, 0);
-            });
-            toast("Обход включён; проверяю соединение с Telegram", false);
-        } else {
-            if (status != null) status.setText(TelegaLocalBypassProxy.getStatusText());
-            toast("Обход блокировок выключен", false);
-        }
+    private void refresh() {
+        boolean enabled = TelegaSettings.isLocalBypassEnabled();
+        boolean own = TelegaSettings.useCloudflareRelay();
+        cloud.setChecked(enabled && own);
+        toggle.setChecked(enabled && !own);
+        connectButton.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        connectButton.setEnabled(true);
+        connectButton.setText("Проверить подключение");
+        status.setText(enabled ? (own ? "Cloudflare • " : "Автовыбор • ") + TelegaLocalBypassProxy.getStatusText()
+                : "Обычное подключение");
     }
 
-    private void onConnect() {
-        if (connectButton == null || context == null) {
+    private void selectRoute(boolean own) {
+        revision++;
+        boolean enabled = TelegaSettings.isLocalBypassEnabled();
+        boolean disable = enabled && own == TelegaSettings.useCloudflareRelay();
+        if (disable) TelegaLocalBypassProxy.setEnabled(false);
+        else if (enabled) TelegaLocalBypassProxy.stop();
+        TelegaSettings.setCloudflareRelay(!disable && own);
+        boolean ok = disable || TelegaLocalBypassProxy.setEnabled(true);
+        refresh();
+        if (!ok) status.setText("Не удалось запустить прокси. Прежние настройки восстановлены.");
+        else if (!disable) verify();
+    }
+
+    private void verify() {
+        final int request = ++revision;
+        final int port = TelegaLocalBypassProxy.ensureRunning();
+        if (port <= 0) {
+            status.setText("Не удалось запустить прокси. Выключи режим и попробуй снова.");
             return;
         }
         connectButton.setEnabled(false);
-        connectButton.setText("Подключение…");
-        boolean connected = TelegaSettings.isLocalBypassEnabled() && TelegaLocalBypassProxy.isRunning();
-        if (!connected) connected = TelegaLocalBypassProxy.setEnabled(true);
-        if (toggle != null) {
-            toggle.setChecked(connected);
-        }
-        if (!connected) {
-            connectButton.setEnabled(true);
-            connectButton.setText("Подключить");
-            connectButton.setVisibility(View.VISIBLE);
-            if (status != null) {
-                status.setText(TelegaLocalBypassProxy.getStatusText());
-            }
-            toast("Не удалось запустить локальный прокси.", true);
-            return;
-        }
-
-        connectButton.setVisibility(View.VISIBLE);
-        final int probePort = TelegaLocalBypassProxy.getPort();
-        if (probePort <= 0) {
-            connectButton.setEnabled(true);
-            connectButton.setText("Подключить");
-            if (status != null) status.setText("Локальный прокси не запущен. Включи обход и повтори проверку.");
-            toast("Локальный прокси не запущен.", true);
-            return;
-        }
-        if (status != null) {
-            status.setText("Проверяю WSS-маршрут и сессию Telegram…");
-        }
-        TelegaLocalBypassProxy.checkLocalEndpoint(probePort, elapsed -> {
-            if (!TelegaSettings.isLocalBypassEnabled()) return;
+        connectButton.setText("Проверяем…");
+        status.setText("Проверяем соединение с Telegram");
+        TelegaLocalBypassProxy.checkLocalEndpoint(port, elapsed -> {
+            if (request != revision || status == null) return;
+            refresh();
             if (elapsed <= 0) {
-                String routeError = TelegaLocalBypassProxy.getLastRouteError();
-                String failure = "Маршрут Telegram не ответил. Обход выключен, чтобы не показывать ложное подключение."
-                        + (routeError == null || routeError.isEmpty() ? " Проверь сеть и повтори подключение."
-                        : "\nПричина: " + routeError);
-                TelegaLocalBypassProxy.setEnabled(false);
-                if (toggle != null) toggle.setChecked(false);
-                if (connectButton != null) {
-                    connectButton.setEnabled(true);
-                    connectButton.setVisibility(View.VISIBLE);
-                    connectButton.setText("Подключить");
-                }
-                if (status != null) status.setText(failure);
-                if (context != null) toast("Маршрут Telegram не ответил; обход выключен.", true);
+                status.setText("Сервер не ответил. Выбери другой маршрут или выключи режим.");
                 return;
             }
-            if (connectButton == null || context == null) return;
-            confirmNativeSession(probePort, elapsed, 0);
+            int state = org.telegram.tgnet.ConnectionsManager.getInstance(currentAccount).getConnectionState();
+            boolean online = state == org.telegram.tgnet.ConnectionsManager.ConnectionStateConnected
+                    || state == org.telegram.tgnet.ConnectionsManager.ConnectionStateUpdating;
+            status.setText((TelegaSettings.useCloudflareRelay() ? "Cloudflare" : "Автовыбор")
+                    + " • Сервер ответил за " + elapsed + " мс" +
+                    (online ? "\nTelegram подключён" : "\nОжидаем подключения Telegram"));
         });
-    }
-
-    private void confirmNativeSession(int port, long handshakeMillis, int attempt) {
-        if (!TelegaSettings.isLocalBypassEnabled() || !TelegaLocalBypassProxy.isRunning()) return;
-        int state = org.telegram.tgnet.ConnectionsManager.getInstance(currentAccount).getConnectionState();
-        if (state == org.telegram.tgnet.ConnectionsManager.ConnectionStateConnected
-                || state == org.telegram.tgnet.ConnectionsManager.ConnectionStateUpdating) {
-            if (connectButton != null) {
-                connectButton.setText("Подключено");
-                connectButton.setEnabled(false);
+        AndroidUtilities.runOnUIThread(() -> {
+            if (request == revision && status != null && !connectButton.isEnabled()) {
+                revision++;
+                refresh();
+                status.setText("Время проверки истекло. Попробуй снова.");
             }
-            if (status != null) status.setText("Сессия Telegram подключена через 127.0.0.1:" + port
-                    + ". WSS-рукопожатие: " + handshakeMillis + " мс (это не ping Telegram).");
-            return;
-        }
-        if (attempt < 20) {
-            AndroidUtilities.runOnUIThread(() -> confirmNativeSession(port, handshakeMillis, attempt + 1), 500);
-            return;
-        }
-        String failure = "WSS-маршрут ответил, но сессия Telegram не подключилась. Обход выключен, чтобы не показывать ложный статус.";
-        TelegaLocalBypassProxy.setEnabled(false);
-        if (toggle != null) toggle.setChecked(false);
-        if (connectButton != null) {
-            connectButton.setVisibility(View.VISIBLE);
-            connectButton.setEnabled(true);
-            connectButton.setText("Подключить");
-        }
-        if (status != null) status.setText(failure);
-        if (context != null) toast(failure, true);
+        }, 20000);
     }
 
     @Override
     public void onFragmentDestroy() {
         super.onFragmentDestroy();
+        revision++;
+        cloud = null;
         toggle = null;
         connectButton = null;
         status = null;
-        context = null;
     }
 
     private static LinearLayout newCard(Context context) {
@@ -269,7 +214,7 @@ public class TelegaLocalBypassSettingsActivity extends BaseFragment {
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable background = new GradientDrawable();
         background.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-        background.setCornerRadius(AndroidUtilities.dp(12));
+        background.setCornerRadius(AndroidUtilities.dp(18));
         card.setBackground(background);
         return card;
     }
@@ -302,11 +247,4 @@ public class TelegaLocalBypassSettingsActivity extends BaseFragment {
         return view;
     }
 
-    private void toast(String value, boolean longDuration) {
-        try {
-            Toast.makeText(context, value,
-                    longDuration ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT).show();
-        } catch (Throwable ignore) {
-        }
-    }
 }

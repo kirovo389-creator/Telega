@@ -51,12 +51,12 @@ public class TelegaSettingsActivity extends BaseFragment {
         super.onFragmentCreate();
         rowCount = 0;
         headerRow = rowCount++;
+        proxyRow = rowCount++;
         messagesRow = rowCount++;
         translatorRow = rowCount++;
         archiveRow = rowCount++;
         otherRow = rowCount++;
         antiBotRow = rowCount++;
-        proxyRow = rowCount++;
         profileRow = rowCount++;
         customRow = rowCount++;
         maxRow = rowCount++;
@@ -168,7 +168,7 @@ public class TelegaSettingsActivity extends BaseFragment {
         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
             if (holder.getItemViewType() != 1) return;
             CategoryCell cell = (CategoryCell) holder.itemView;
-            boolean first = position == messagesRow;
+            boolean first = position == proxyRow;
             boolean last = position == maxRow;
             if (position == messagesRow) {
                 cell.setData(R.drawable.telega_ic_chat, "Сообщения", "Удалённые и изменённые", first, last);
@@ -181,7 +181,7 @@ public class TelegaSettingsActivity extends BaseFragment {
             } else if (position == antiBotRow) {
                 cell.setData(R.drawable.telega_ic_robot, "Анти-бот", "Скрывать и заглушать ботов", first, last);
             } else if (position == proxyRow) {
-                cell.setData(R.drawable.telega_ic_wind, "Без VPN", "Обход блокировок Telegram", first, last);
+                cell.setData(R.drawable.telega_ic_wind, "BETA", "Собственный сервер Cloudflare • Без VPN", first, last);
             } else if (position == profileRow) {
                 cell.setData(R.drawable.telega_ic_user, "Профиль", "Истории и настройки профиля", first, last);
             } else if (position == customRow) {
@@ -214,7 +214,7 @@ public class TelegaSettingsActivity extends BaseFragment {
             iconView = new ImageView(context);
             iconView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
             iconView.setColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-            row.addView(iconView, LayoutHelper.createLinear(24, 24, Gravity.CENTER_VERTICAL, 0, 0, 14, 0));
+            row.addView(iconView, LayoutHelper.createLinear(36, 36, Gravity.CENTER_VERTICAL, 0, 0, 14, 0));
 
             LinearLayout texts = new LinearLayout(context);
             texts.setOrientation(LinearLayout.VERTICAL);
@@ -242,6 +242,15 @@ public class TelegaSettingsActivity extends BaseFragment {
         }
 
         void setData(int icon, String t, String s, boolean isFirst, boolean isLast) {
+            boolean beta = icon == R.drawable.telega_ic_wind;
+            int accent = Theme.getColor(Theme.key_featuredStickers_addButton);
+            android.graphics.drawable.GradientDrawable tile = new android.graphics.drawable.GradientDrawable();
+            tile.setColor(beta ? 0xFFFF8126 : ColorUtils.setAlphaComponent(accent, 32));
+            tile.setCornerRadius(AndroidUtilities.dp(11));
+            iconView.setBackground(tile);
+            iconView.setColorFilter(beta ? 0xFFFFFFFF : accent);
+            int pad = AndroidUtilities.dp(7);
+            iconView.setPadding(pad, pad, pad, pad);
             iconView.setImageResource(icon);
             title.setText(t);
             subtitle.setText(s);

@@ -615,7 +615,7 @@ public final class TelegaLocalBypassProxy {
             if (a == 91 && b == 105 && c == 192 && d == 100) return 203;
             if (a == 91 && b == 108 && c == 56) return 5;
             if (a == 149 && b == 154 && c == 175) return d < 64 ? 1 : 3;
-            if (a == 149 && b == 154 && c == 167) return d < 64 ? 2 : 4;
+            if (a == 149 && b == 154 && c == 167) return (d < 64 || d == 220) ? 2 : 4;
             if (a == 149 && b == 154 && c == 171) return 5;
             return 0;
         }
@@ -637,6 +637,11 @@ public final class TelegaLocalBypassProxy {
     }
 
     private static WsConnection connectUpstream(Route route) throws IOException {
+        if (TelegaSettings.useCloudflareRelay()) {
+            // Keep this mode separate from the automatic endpoint cache and third-party hosts.
+            String host = "telega-relay.kanalstartbot.workers.dev";
+            return WsConnection.connect(host, host, "/v1/" + route.dcId + (route.media ? "-1" : ""));
+        }
         String key = route.dcId + ":" + route.media;
         List<Endpoint> candidates = candidateEndpoints(route);
         Endpoint cached = lastSuccessfulEndpoints.get(key);

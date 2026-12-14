@@ -368,6 +368,16 @@ public final class TelegaSettings {
     // ------------------------------------------------------ Local bypass proxy
 
     /** Enables the in-process local SOCKS5/WSS route while Telega is running. */
+    public static boolean useCloudflareRelay() {
+        SharedPreferences p = prefs();
+        return p != null && p.getBoolean("cloudflare_relay", false);
+    }
+
+    public static void setCloudflareRelay(boolean enabled) {
+        SharedPreferences p = prefs();
+        if (p != null) p.edit().putBoolean("cloudflare_relay", enabled).apply();
+    }
+
     public static boolean isLocalBypassEnabled() {
         SharedPreferences p = prefs();
         return p != null && p.getBoolean("local_bypass_enabled", false);

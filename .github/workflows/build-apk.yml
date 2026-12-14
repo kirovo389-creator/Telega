@@ -157,9 +157,9 @@ jobs:
           tag_name: telega-build-${{ github.run_number }}
           name: ${{ steps.mode.outputs.is_beta == 'true' && 'Telega Beta' || 'Telega' }} build ${{ github.run_number }}
           body: |
-            • Добавили проверку обновлений и уведомления о новых версиях.
-            • Упростили вход в настройки Telega.
-            • Отключили датчик движения для скрытых эффектов снега и дождя.
+            • Добавили режим BETA → Собственный сервер для сообщений и медиа через Cloudflare.
+            • Обновили оформление настроек Telega и добавили проверку подключения.
+            • При выключении режима возвращаются прежние настройки прокси.
 
             versionCode=${{ env.OTA_CODE }}
             Application ID: ${{ steps.mode.outputs.is_beta == 'true' && 'org.telega.messenger.beta' || 'org.telega.messenger' }}
