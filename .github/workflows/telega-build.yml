@@ -2,33 +2,6 @@ name: Sync and build Telega
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/telega-build.yml'
-      - 'gradle.properties'
-      - 'TMessagesProj/google-services.json'
-      - 'TMessagesProj/config/**/AndroidManifest*.xml'
-      - 'TMessagesProj/src/main/AndroidManifest.xml'
-      - 'TMessagesProj_App/build.gradle'
-      - 'scripts/telega_brand.py'
-      - 'scripts/**'
-      - 'TMessagesProj/src/main/java/org/telegram/ui/Telega*.java'
-      - 'TMessagesProj/src/main/java/org/telegram/messenger/Telega*.java'
-      - 'TMessagesProj/src/main/java/org/telegram/ui/Components/TelegaSnowView.java'
-      - 'TMessagesProj/src/main/java/org/telegram/ui/Components/TelegaVideoWallpaperView.java'
-      - 'TMessagesProj/src/main/java/org/telegram/ui/Components/TelegaAvatarFrameView.java'
-      - 'TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java'
-      - 'TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java'
-      - 'TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java'
-      - 'TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java'
-      - 'TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java'
-      - 'TMessagesProj/src/main/java/org/telegram/ui/TelegaLocalBypassSettingsActivity.java'
-      - 'TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java'
-      - 'TMessagesProj/src/main/java/org/telegram/ui/WallpapersListActivity.java'
-      - 'TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java'
-      - 'TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java'
-      - 'TMessagesProj/src/main/res/drawable/telega_ic_*.xml'
 
 permissions:
   contents: write
@@ -136,7 +109,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y -qq python3-pil python3-pil.imagetk || true
-          VERSION_CODE=$(date -u +%s)
+          VERSION_CODE=$(grep "^APP_VERSION_CODE=" gradle.properties | cut -d= -f2)
           VERSION_NAME="13.0.8-telega.$(date -u +%Y%m%d-%H%M)"
           sed -i "s/^APP_VERSION_CODE=.*/APP_VERSION_CODE=${VERSION_CODE}/" gradle.properties
           sed -i "s/^APP_VERSION_NAME=.*/APP_VERSION_NAME=${VERSION_NAME}/" gradle.properties
@@ -285,6 +258,6 @@ jobs:
           cp "$APK" Telega.apk
           TAG="telega-$(date -u +%Y%m%d-%H%M%S)"
           VER=$(grep '^APP_VERSION_CODE=' gradle.properties | cut -d= -f2)
-          gh release create "$TAG" "Telega.apk#Telega.apk" \
+          gh release create --prerelease "$TAG" "Telega.apk#Telega.apk" \
             --title "Telega $TAG (v$VER)" \
             --notes "• Прокси как MordaTG: mainconfig + SharedConfig + proxyCheckDone\n• Цвет профиля реально в AvatarDrawable\n• Автоответчик flushPendingReplies"

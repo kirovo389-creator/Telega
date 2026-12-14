@@ -170,8 +170,29 @@ public class TelegaSnowView extends View implements SensorEventListener {
 
     // ------------------------------------------------------------------ sensor
 
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        refreshMotion();
+    }
+
+    @Override
+    protected void onVisibilityChanged(View changed, int visibility) {
+        super.onVisibilityChanged(changed, visibility);
+        refreshMotion();
+    }
+
+    private void refreshMotion() {
+        if (!isAttachedToWindow() || getWindowVisibility() != VISIBLE || !isShown()) {
+            unregisterSensor();
+        } else {
+            mode = -1;
+            invalidate();
+        }
+    }
+
     private void registerSensor() {
-        if (sensorOn) {
+        if (sensorOn || !isShown() || getWindowVisibility() != VISIBLE) {
             return;
         }
         try {
@@ -179,8 +200,7 @@ public class TelegaSnowView extends View implements SensorEventListener {
             Sensor s = sm != null ? sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) : null;
             if (s != null) {
                 gravityReady = false;
-                sm.registerListener(this, s, SensorManager.SENSOR_DELAY_GAME);
-                sensorOn = true;
+                sensorOn = sm.registerListener(this, s, SensorManager.SENSOR_DELAY_UI);
             }
         } catch (Throwable ignore) {
         }

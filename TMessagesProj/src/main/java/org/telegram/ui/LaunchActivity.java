@@ -6730,6 +6730,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @Override
     protected void onPause() {
+        TelegaUpdates.pause(this);
         super.onPause();
         isResumed = false;
         pipActivityHandler.onPause();
@@ -6970,6 +6971,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     protected void onResume() {
         super.onResume();
         isResumed = true;
+        TelegaUpdates.resume(this);
         pipActivityHandler.onResume();
         if (onResumeStaticCallback != null) {
             onResumeStaticCallback.run();
