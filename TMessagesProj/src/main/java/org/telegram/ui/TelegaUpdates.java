@@ -4,7 +4,6 @@ import android.app.*;
 import android.app.job.*;
 import android.content.*;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.*;
 import android.view.Gravity;
 import android.widget.*;
@@ -38,9 +37,13 @@ public final class TelegaUpdates extends JobService {
         }
     };
 
+    static Activity foreground() { return active; }
+    static void retry() { shown = 0; nextCheck = 0; }
+
     static void resume(Activity a) {
         if (!"org.telega.messenger".equals(a.getPackageName())) return;
         active = a;
+        TelegaInstall.resume(a);
         main.removeCallbacks(poll);
         main.postDelayed(poll, 2500);
         JobScheduler scheduler = (JobScheduler)a.getSystemService(JOB_SCHEDULER_SERVICE);
@@ -99,12 +102,15 @@ public final class TelegaUpdates extends JobService {
                 nextCheck = SystemClock.elapsedRealtime() + 240000;
                 return;
             }
+            long size = json.getLong("size");
+            String hash = json.getString("sha256");
+            if (size <= 0 || !hash.matches("[a-f0-9]{64}")) return;
             String notes = json.optString("notes", "");
             main.post(() -> {
                 if (active != null) {
                     if (shown != code && !active.isFinishing() && !active.isDestroyed() &&
                             !SharedConfig.appLocked && !SharedConfig.isWaitingForPasscodeEnter && active.hasWindowFocus()) {
-                        show(active, tag, notes);
+                        show(active, tag, notes, code, size, hash);
                         shown = code;
                     }
                 } else notifyUpdate(c, code, notes);
@@ -135,7 +141,7 @@ public final class TelegaUpdates extends JobService {
         } catch (SecurityException ignored) { }
     }
 
-    private static void show(Activity a, String tag, String notes) {
+    private static void show(Activity a, String tag, String notes, int code, long size, String hash) {
         ScrollView scroll = new ScrollView(a);
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -160,7 +166,7 @@ public final class TelegaUpdates extends JobService {
         box.addView(body);
         Button button = new Button(a);
         button.setAllCaps(false);
-        button.setText("Обновить");
+        button.setText("Обновить • " + ((size + 1048575) / 1048576) + " МБ");
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Theme.getColor(Theme.key_featuredStickers_addButton));
         bg.setCornerRadius(dp(14));
@@ -169,13 +175,9 @@ public final class TelegaUpdates extends JobService {
         box.addView(button, -1, dp(50));
         BottomSheet sheet = new BottomSheet.Builder(a).setCustomView(scroll).create();
         button.setOnClickListener(v -> {
-            Uri apk = Uri.parse("https://github.com/kirovo389-creator/Telega/releases/download/" + tag + "/Telega.apk");
-            try {
-                a.startActivity(new Intent(Intent.ACTION_VIEW, apk));
-                sheet.dismiss();
-            } catch (ActivityNotFoundException e) {
-                Toast.makeText(a, "Установите браузер для загрузки APK", Toast.LENGTH_LONG).show();
-            }
+            button.setEnabled(false);
+            sheet.dismiss();
+            TelegaInstall.start(a, tag, code, size, hash);
         });
         sheet.show();
         cat.setTranslationY(dp(14));
