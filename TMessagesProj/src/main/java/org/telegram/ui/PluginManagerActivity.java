@@ -75,12 +75,26 @@ public class PluginManagerActivity extends BaseFragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        if (!destroyed && list != null) refresh();
+    }
+
+    @Override
+    public void clearViews() {
+        ++generation;
+        list = null;
+        super.clearViews();
+    }
+
+    @Override
     public void onFragmentDestroy() {
         destroyed = true;
         super.onFragmentDestroy();
     }
 
     private void refresh() {
+        if (destroyed || list == null) return;
         final int request = ++generation;
         list.removeAllViews();
         LinearLayout intro = card();
@@ -106,7 +120,8 @@ public class PluginManagerActivity extends BaseFragment {
                     File file = files[i];
                     try (InputStream input = new FileInputStream(file)) {
                         boolean legacy = file.getName().endsWith(".plugin");
-                        String source = new String(read(input, legacy ? LEGACY_LIMIT : TelegaPluginActions.LIMIT), StandardCharsets.UTF_8);
+                        byte[] bytes = read(input, legacy ? LEGACY_LIMIT : TelegaPluginActions.LIMIT);
+                        String source = legacy ? new String(bytes, StandardCharsets.UTF_8) : TelegaPluginActions.decode(bytes);
                         entries.add(new Entry(file, legacy ? legacy(source) : TelegaPluginActions.parse(source), legacy));
                     } catch (Exception e) {
                         entries.add(new Entry(file, null, false));
@@ -198,13 +213,14 @@ public class PluginManagerActivity extends BaseFragment {
                 try (InputStream input = app.getContentResolver().openInputStream(uri)) {
                     bytes = read(input, legacy ? LEGACY_LIMIT : TelegaPluginActions.LIMIT);
                 }
-                final String source = new String(bytes, StandardCharsets.UTF_8);
+                final String source = legacy ? new String(bytes, StandardCharsets.UTF_8) : TelegaPluginActions.decode(bytes);
                 final TelegaPluginActions plugin = legacy ? legacy(source) : TelegaPluginActions.parse(source);
                 if (!directory.isDirectory() && !directory.mkdirs()) throw new IllegalStateException("Нет локального хранилища");
                 File[] files = directory.listFiles((d, n) -> n.endsWith(".plugin") || n.endsWith(TelegaPluginActions.EXTENSION));
                 if (files == null || files.length >= MAX_FILES) throw new IllegalStateException("Достигнут лимит установок");
                 File target = new File(directory, plugin.id + (legacy ? ".plugin" : TelegaPluginActions.EXTENSION));
                 if (target.exists()) throw new IllegalArgumentException("ID уже установлен. Сначала удалите старый файл.");
+                if (!legacy) preferences.edit().remove(plugin.id).apply();
                 File pending = File.createTempFile("import-", ".tmp", directory);
                 try {
                     try (java.io.FileOutputStream out = new java.io.FileOutputStream(pending)) { out.write(bytes); }

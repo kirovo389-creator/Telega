@@ -54,7 +54,7 @@ public class TelegaProfileSettingsActivity extends BaseFragment {
 
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
         actionBar.setAllowOverlayTitle(true);
-        actionBar.setTitle("Профиль");
+        actionBar.setTitle(context.getString(R.string.TelegaProfileTitle));
         actionBar.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
         actionBar.setTitleColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         actionBar.setItemsColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText), false);
@@ -109,23 +109,25 @@ public class TelegaProfileSettingsActivity extends BaseFragment {
             showDialog(builder.create());
         });
         localStyleCard.addView(style, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, AndroidUtilities.dp(48)));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         localStyleCard.addView(note(context, R.string.TelegaLocalStyleNote));
 
-        content.addView(sectionTitle(context, context.getString(R.string.MenuTelegramStars)));
-        LinearLayout starsCard = card(context);
-        content.addView(starsCard, cardLp());
-        TextView stars = actionButton(context, context.getString(R.string.TelegaLocalStyleOpenStars), false);
-        stars.setOnClickListener(v -> {
-            if (!UserConfig.getInstance(currentAccount).isClientActivated()) {
-                toast(context.getString(R.string.TelegaLocalStyleSignIn));
-                return;
-            }
-            presentFragment(new StarsIntroActivity());
-        });
-        starsCard.addView(stars, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, AndroidUtilities.dp(48)));
-        starsCard.addView(note(context, R.string.TelegaLocalStyleStarsNote));
+        if (canOpenStars()) {
+            content.addView(sectionTitle(context, context.getString(R.string.MenuTelegramStars)));
+            LinearLayout starsCard = card(context);
+            content.addView(starsCard, cardLp());
+            TextView stars = actionButton(context, context.getString(R.string.TelegaLocalStyleOpenStars), false);
+            stars.setOnClickListener(v -> {
+                // Server capability and active account can change while the fragment is open.
+                if (!canOpenStars()) return;
+                StarsIntroActivity screen = new StarsIntroActivity();
+                screen.setCurrentAccount(currentAccount);
+                presentFragment(screen);
+            });
+            starsCard.addView(stars, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            starsCard.addView(note(context, R.string.TelegaLocalStyleStarsNote));
+        }
 
         content.addView(sectionTitle(context, "ЦВЕТ ПРОФИЛЯ"));
         LinearLayout colorCard = card(context);
@@ -221,6 +223,11 @@ public class TelegaProfileSettingsActivity extends BaseFragment {
 
         fragmentView = root;
         return fragmentView;
+    }
+
+    private boolean canOpenStars() {
+        return UserConfig.getInstance(currentAccount).isClientActivated()
+                && getMessagesController().starsPurchaseAvailable();
     }
 
     private static String localStyleName(Context context) {
@@ -330,7 +337,8 @@ public class TelegaProfileSettingsActivity extends BaseFragment {
         TextView button = new TextView(context);
         button.setText(label);
         button.setGravity(Gravity.CENTER);
-        button.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        button.setMinHeight(AndroidUtilities.dp(48));
         button.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(AndroidUtilities.dp(10));

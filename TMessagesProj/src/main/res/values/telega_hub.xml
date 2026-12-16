@@ -27,4 +27,8 @@
     <string name="TelegaHubMax">MAX</string>
     <string name="TelegaHubMaxHint">Open the official web app</string>
     <string name="TelegaHubNoResults">No matching settings</string>
+    <string name="TelegaMotionTitle">Motion in chats</string>
+    <string name="TelegaMotionPause">Pause chat particles</string>
+    <string name="TelegaMotionNote">Pause snow, rain and stars without losing your choice. Other animations are unchanged.</string>
+    <string name="TelegaProfileTitle">Telega profile</string>
 </resources>

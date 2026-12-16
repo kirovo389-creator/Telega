@@ -24,7 +24,18 @@ final class TelegaPluginActions {
         this.actions = actions;
     }
 
+    static String decode(byte[] bytes) {
+        try {
+            return java.nio.charset.StandardCharsets.UTF_8.newDecoder()
+                    .decode(java.nio.ByteBuffer.wrap(bytes)).toString();
+        } catch (java.nio.charset.CharacterCodingException invalidUtf8) {
+            throw new IllegalArgumentException("Манифест должен быть в UTF-8", invalidUtf8);
+        }
+    }
+
     static TelegaPluginActions parse(String source) throws Exception {
+        // JSONTokener uses a literal NUL as EOF; never let it hide trailing input.
+        if (source.indexOf(0) >= 0) throw new IllegalArgumentException("Недопустимый символ в манифесте");
         org.json.JSONTokener tokener = new org.json.JSONTokener(source);
         Object value = tokener.nextValue();
         if (!(value instanceof JSONObject) || tokener.nextClean() != 0) {
@@ -82,6 +93,7 @@ final class TelegaPluginActions {
 
     static String apply(String action, String input) {
         if (input.length() > MAX_INPUT) throw new IllegalArgumentException("Слишком длинный текст");
+        if (input.isEmpty()) return input;
         switch (action) {
             case "lowercase": return input.toLowerCase(Locale.ROOT);
             case "uppercase": return input.toUpperCase(Locale.ROOT);
@@ -91,7 +103,12 @@ final class TelegaPluginActions {
                 String[] lines = input.split("\\r\\n|\\r|\\n", -1);
                 StringBuilder out = new StringBuilder(input.length());
                 int count = 0;
-                for (String line : lines) {
+                for (int i = 0; i < lines.length; i++) {
+                    String line = lines[i];
+                    if ("number_lines".equals(action) && i == lines.length - 1 && line.isEmpty()) {
+                        out.append('\n');
+                        break;
+                    }
                     if ("remove_empty_lines".equals(action) && line.trim().isEmpty()) continue;
                     if (++count > 1) out.append('\n');
                     if ("number_lines".equals(action)) out.append(count).append(". ");

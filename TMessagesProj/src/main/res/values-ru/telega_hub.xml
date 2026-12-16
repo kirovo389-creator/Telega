@@ -27,4 +27,8 @@
     <string name="TelegaHubMax">MAX</string>
     <string name="TelegaHubMaxHint">Открыть официальную веб-версию</string>
     <string name="TelegaHubNoResults">Подходящих настроек нет</string>
+    <string name="TelegaMotionTitle">Движение в чатах</string>
+    <string name="TelegaMotionPause">Приостановить фоновые эффекты</string>
+    <string name="TelegaMotionNote">Снег, дождь и звёзды остановятся без сброса эффекта. Другие анимации не изменятся.</string>
+    <string name="TelegaProfileTitle">Профиль Телеги</string>
 </resources>

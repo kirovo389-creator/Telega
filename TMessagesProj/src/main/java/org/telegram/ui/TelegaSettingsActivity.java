@@ -23,6 +23,7 @@ import android.widget.TextView;
 
 import androidx.core.graphics.ColorUtils;
 
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -191,13 +192,17 @@ public class TelegaSettingsActivity extends BaseFragment {
         row.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
         TextView arrow = label(context, "›", 24, Theme.key_windowBackgroundWhiteGrayText, false);
         arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        if (row.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) arrow.setScaleX(-1);
+        if (LocaleController.isRTL) arrow.setScaleX(-1);
         LinearLayout.LayoutParams arrowParams = new LinearLayout.LayoutParams(-2, -2);
         arrowParams.setMarginStart(dp(8));
         row.addView(arrow, arrowParams);
 
         row.setFocusable(true);
-        row.setOnClickListener(v -> presentFragment(action.create()));
+        row.setOnClickListener(v -> {
+            BaseFragment destination = action.create();
+            destination.setCurrentAccount(currentAccount);
+            presentFragment(destination);
+        });
         section.rows.addView(row, LayoutHelper.createLinear(-1, -2));
         section.entries.add(new Entry(row, normalize(section.title + " " + title + " " + subtitle)));
     }

@@ -5,6 +5,8 @@ public final class TelegaPluginActionsTest {
         check("Привет\nмир", TelegaPluginActions.apply("trim_lines", "  Привет \r\nмир "));
         check("a\nb", TelegaPluginActions.apply("remove_empty_lines", "a\n \nb"));
         check("1. a\n2. b", TelegaPluginActions.apply("number_lines", "a\nb"));
+        check("", TelegaPluginActions.apply("number_lines", ""));
+        check("1. a\n", TelegaPluginActions.apply("number_lines", "a\r\n"));
         check("ПРИВЕТ", TelegaPluginActions.apply("uppercase", "привет"));
         String valid = "{\"schema\":1,\"id\":\"example\",\"name\":\"Example\",\"version\":\"1.0\",\"actions\":[\"trim_lines\"]}";
         check("example", TelegaPluginActions.parse(valid).id);
@@ -15,6 +17,11 @@ public final class TelegaPluginActionsTest {
         rejects(valid.replace("]}", ",\"trim_lines\"]}"));
         rejects(valid.substring(0, valid.length() - 1) + ",\"network\":true}");
         rejects(valid + "{}");
+        rejects(valid + (char) 0 + "{}");
+        try {
+            TelegaPluginActions.decode(new byte[]{(byte) 0xc3, 0x28});
+            throw new AssertionError("Invalid UTF-8 accepted");
+        } catch (IllegalArgumentException expected) { }
     }
 
     private static void check(String expected, String actual) {

@@ -7,11 +7,6 @@ on:
       - main
   workflow_dispatch:
     inputs:
-      ref:
-        description: "Branch or tag to build"
-        required: true
-        default: "main"
-        type: string
       build_mode:
         description: "Application build mode"
         required: true
@@ -22,7 +17,7 @@ on:
           - beta
 
 permissions:
-  contents: write
+  contents: read
 
 # Prevent duplicate runs from piling up and cap any stuck Android tooling.
 concurrency:
@@ -31,13 +26,20 @@ concurrency:
 
 jobs:
   build:
+    # Production credentials must never be exposed to a manually selected branch or tag.
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.build_mode == 'beta')
+    environment: ${{ inputs.build_mode == 'beta' && 'telega-beta' || 'telega-release' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    outputs:
+      release_number: ${{ steps.version.outputs.number }}
+      version_code: ${{ steps.version.outputs.code }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
           submodules: recursive
 
       - name: Select application build mode
@@ -68,6 +70,7 @@ jobs:
           fi
 
       - name: Prepare Telega application identity
+        id: version
         run: |
           set -euo pipefail
           sed -i 's/^APP_PACKAGE=.*/APP_PACKAGE=org.telega.messenger/' gradle.properties
@@ -79,6 +82,8 @@ jobs:
           VERSION=$((100000000 + RELEASE_NUMBER))
           sed -i "s/^APP_VERSION_CODE=.*/APP_VERSION_CODE=$VERSION/" gradle.properties
           echo "OTA_CODE=${VERSION}9" >> "$GITHUB_ENV"
+          echo "number=$RELEASE_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "code=${VERSION}9" >> "$GITHUB_OUTPUT"
           python3 scripts/telega_brand.py
           grep -Fxq 'APP_PACKAGE=org.telega.messenger' gradle.properties
 
@@ -206,21 +211,33 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified stable APK
+        uses: actions/download-artifact@v4
+        with:
+          name: Telega-release-universal
+      - name: Check APK digest before publication
+        run: sha256sum --strict -c Telega.apk.sha256
       - name: Publish APK to GitHub Releases
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: telega-build-${{ env.RELEASE_NUMBER }}
-          name: ${{ steps.mode.outputs.is_beta == 'true' && 'Telega Beta' || 'Telega' }} build ${{ env.RELEASE_NUMBER }}
+          tag_name: telega-build-${{ needs.build.outputs.release_number }}
+          name: Telega build ${{ needs.build.outputs.release_number }}
           body: |
             Стабильная универсальная сборка Telega. SHA-256 APK приложен к релизу.
 
-            versionCode=${{ env.OTA_CODE }}
-            Application ID: ${{ steps.mode.outputs.is_beta == 'true' && 'org.telega.messenger.beta' || 'org.telega.messenger' }}
+            versionCode=${{ needs.build.outputs.version_code }}
+            Application ID: org.telega.messenger
             Source commit: ${{ github.sha }}
           files: |
-            ${{ steps.mode.outputs.apk_name }}
-            ${{ steps.mode.outputs.apk_name }}.sha256
+            Telega.apk
+            Telega.apk.sha256
           target_commitish: ${{ github.sha }}
           fail_on_unmatched_files: true
-          prerelease: ${{ steps.mode.outputs.is_beta }}
+          prerelease: false

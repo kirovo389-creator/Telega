@@ -13,9 +13,11 @@
 
 Stable package: `org.telega.messenger`; variant: `:TMessagesProj_App:assembleAfatRelease`. The built artifact is `Telega.apk`; never substitute the `.beta` package.
 
+Only the main push pipeline publishes. Manual builds produce artifacts only, and the two old publication workflows are retired. Signing runs without a repository write token; publishing runs in a separate job after checking the APK digest.
+
 The old public build 58 uses the signing certificate associated with the checked-in sample keystore. Treat that key as public. Do not sign a new public stable build with it. An unrelated private signing key will normally not update an existing installation signed by the public key. Decide and communicate a migration plan before publication; do not silently uninstall anything.
 
-The maintainer must provision a private key through GitHub Actions secrets (`TELEGA_KEYSTORE_BASE64`, `TELEGA_STORE_PASSWORD`, `TELEGA_KEY_PASSWORD`, `TELEGA_KEY_ALIAS`) and pin its normalized SHA-256 certificate under the repository variable `TELEGA_STABLE_CERT_SHA256`. Do not put keys or passwords in source control or chat.
+The maintainer must provision a private key through the GitHub Actions environment `telega-release`, limited to protected `main`, using secrets (`TELEGA_KEYSTORE_BASE64`, `TELEGA_STORE_PASSWORD`, `TELEGA_KEY_PASSWORD`, `TELEGA_KEY_ALIAS`) and pin its normalized SHA-256 certificate under the environment variable `TELEGA_STABLE_CERT_SHA256`. Do not put keys or passwords in source control or chat.
 
 Existing Firebase entries for Telega are copies of upstream entries. A copied package name is not a registration. Obtain the actual Android app configuration for `org.telega.messenger` in an authorized Firebase project and configure authorization on the sender side. Store the Android config in Actions as `TELEGA_GOOGLE_SERVICES_BASE64`. A valid config file alone does not demonstrate that Telegram or the authorized push sender can deliver to its tokens. See the [Firebase registration guide](https://firebase.google.com/docs/android/setup) and [Telegram push API](https://core.telegram.org/api/push-updates).
 

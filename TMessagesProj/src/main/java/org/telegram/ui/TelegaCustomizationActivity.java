@@ -12,6 +12,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.TelegaSettings;
 import org.telegram.ui.Components.TelegaAvatarFrameView;
@@ -20,6 +21,7 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.TelegaSnowView;
 
 /**
  * Chat-wide visual effects. Choices are persisted and apply to private chats,
@@ -76,6 +78,24 @@ public class TelegaCustomizationActivity extends BaseFragment {
         content.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        addSectionTitle(content, LocaleController.getString(R.string.TelegaMotionTitle));
+        LinearLayout motionCard = newCard();
+        content.addView(motionCard, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 16, 4, 16, 0));
+        TextCheckCell pauseParticlesCell = createCheckCell(
+                LocaleController.getString(R.string.TelegaMotionPause),
+                R.drawable.telega_ic_wind,
+                0xFF52798B,
+                TelegaSnowView.areParticlesPaused(context),
+                false
+        );
+        motionCard.addView(pauseParticlesCell, lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, 0));
+        addDescription(content, LocaleController.getString(R.string.TelegaMotionNote));
+        pauseParticlesCell.setOnClickListener(v -> {
+            boolean paused = !TelegaSnowView.areParticlesPaused(context);
+            TelegaSnowView.setParticlesPaused(context, paused);
+            pauseParticlesCell.setChecked(paused);
+        });
 
         addSectionTitle(content, "Снег в чатах");
         addDescription(content,

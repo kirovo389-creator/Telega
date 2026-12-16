@@ -95,6 +95,18 @@ public class TelegaSnowView extends View implements SensorEventListener {
         rainGlowPaint.setStrokeCap(Paint.Cap.ROUND);
     }
 
+    /** Pauses only the chat particle layer, without replacing the selected effect. */
+    public static boolean areParticlesPaused(Context context) {
+        return context.getSharedPreferences("telega_motion", Context.MODE_PRIVATE)
+                .getBoolean("pause_chat_particles", false);
+    }
+
+    public static void setParticlesPaused(Context context, boolean paused) {
+        context.getSharedPreferences("telega_motion", Context.MODE_PRIVATE).edit()
+                .putBoolean("pause_chat_particles", paused).apply();
+        refreshAll();
+    }
+
     public static void refreshAll() {
         ArrayList<TelegaSnowView> views = new ArrayList<>();
         synchronized (INSTANCES) {
@@ -108,7 +120,12 @@ public class TelegaSnowView extends View implements SensorEventListener {
             }
         }
         for (TelegaSnowView view : views) {
-            view.postInvalidate();
+            view.post(() -> {
+                if (view.isAttachedToWindow()) {
+                    view.updateMotionPreference();
+                    view.refreshMotion();
+                }
+            });
         }
     }
 
@@ -136,7 +153,8 @@ public class TelegaSnowView extends View implements SensorEventListener {
     };
 
     private void updateMotionPreference() {
-        motionAllowed = Settings.Global.getFloat(getContext().getContentResolver(),
+        motionAllowed = !areParticlesPaused(getContext())
+                && Settings.Global.getFloat(getContext().getContentResolver(),
                 Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f;
     }
 
