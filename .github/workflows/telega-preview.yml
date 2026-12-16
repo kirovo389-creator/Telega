@@ -27,8 +27,12 @@ jobs:
       - name: Install Android SDK components
         run: |
           set -euo pipefail
-          (yes || true) | sdkmanager --licenses >/dev/null
-          sdkmanager 'platform-tools' 'platforms;android-35' 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          sdkmanager_path="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$sdkmanager_path"
+          (yes || true) | "$sdkmanager_path" --licenses >/dev/null
+          "$sdkmanager_path" 'platform-tools' 'platforms;android-35' 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
       - name: Restore native libraries when inputs match
         run: |
           set -euo pipefail
