@@ -1,0 +1,5 @@
+# Telega Preview CI
+
+A push to `feature/telega-modernization-stable` starts the preview workflow. The first job builds ordinary `org.telega.messenger` (non-debuggable, not Beta), verifies the package, version, four native ABIs and APK signature, and uploads a short-lived artifact. A separate write-enabled job rechecks the digest and publishes `Telega.apk` and `Telega.apk.sha256`. Tags use `telega-preview-*`, marked prerelease and never Latest. No production OTA or main workflow changes.
+
+This preview disables Firebase background push. By default, the runner creates a one-run signing key, never uploads it, and warns that the APK will not install over a version signed by another key. To preserve signing identity between future previews, configure repository secrets `TELEGA_PREVIEW_KEYSTORE_BASE64`, `TELEGA_PREVIEW_KEYSTORE_PASSWORD`, and `TELEGA_PREVIEW_KEY_ALIAS` for a dedicated private keystore. The keystore and key must share the same password. Do not use the historical public keystore. This is separate from stable signing and the production push configuration.

@@ -1,0 +1,79 @@
+name: Build and publish Telega Preview
+on:
+  push:
+    branches: [feature/telega-modernization-stable]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: telega-modernization-preview
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'kirovo389-creator/Telega' && github.ref == 'refs/heads/feature/telega-modernization-stable'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK components
+        run: |
+          set -euo pipefail
+          (yes || true) | sdkmanager --licenses >/dev/null
+          sdkmanager 'platform-tools' 'platforms;android-35' 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+      - name: Restore native libraries when inputs match
+        run: |
+          set -euo pipefail
+          if bash scripts/restore-native.sh "$RUNNER_TEMP/preview-native"; then
+            echo "ORG_GRADLE_PROJECT_telegaNativeDir=$RUNNER_TEMP/preview-native" >> "$GITHUB_ENV"
+          else
+            echo '::notice::Verified native cache not available for these inputs; building native libraries.'
+          fi
+      - name: Build and verify ordinary Telega preview
+        env:
+          TELEGAPREVIEW_KEYSTORE: ${{ secrets.TELEGA_PREVIEW_KEYSTORE_BASE64 }}
+          TELEGAPREVIEW_PASSWORD: ${{ secrets.TELEGA_PREVIEW_KEYSTORE_PASSWORD }}
+          TELEGAPREVIEW_ALIAS: ${{ secrets.TELEGA_PREVIEW_KEY_ALIAS }}
+        run: bash scripts/build-telega-preview.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-telega-preview
+          path: |
+            Telega.apk
+            Telega.apk.sha256
+            preview-release.md
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-telega-preview
+      - name: Check APK digest before publication
+        run: sha256sum --strict -c Telega.apk.sha256
+      - name: Publish as an isolated GitHub prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: telega-preview-${{ github.run_number }}-${{ github.run_attempt }}
+          target_commitish: ${{ github.sha }}
+          name: Telega Preview ${{ github.run_number }}.${{ github.run_attempt }}
+          body_path: preview-release.md
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
+          files: |
+            Telega.apk
+            Telega.apk.sha256
