@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="TelegaLinkStudio">Link studio</string>
+    <string name="TelegaLinkStudioInfo">Work with links offline. No address opens or loads automatically.</string>
+    <string name="TelegaLinkClean">Remove tracking parameters</string>
+    <string name="TelegaLinkPublic">Build a public message link</string>
+    <string name="TelegaLinkPrivate">Build a private message link</string>
+    <string name="TelegaLinkBot">Build a bot start link</string>
+    <string name="TelegaLinkProfile">Build a username link</string>
+    <string name="TelegaLinkInspect">Inspect an address</string>
+    <string name="TelegaLinkExtract">Extract Telegram links from text</string>
+    <string name="TelegaLinkShare">Compose a Telegram share link</string>
+    <string name="TelegaLinkChatId">Chat ID (positive or -100 prefix)</string>
+    <string name="TelegaLinkUsername">Username or @username</string>
+    <string name="TelegaLinkPastedText">Paste text containing links</string>
+    <string name="TelegaLinkUrl">Full address including scheme</string>
+    <string name="TelegaLinkMessageId">Message ID</string>
+    <string name="TelegaLinkPayload">Start value (1–64 letters, digits, _ or -)</string>
+    <string name="TelegaLinkShareText">Optional text to share</string>
+    <string name="TelegaLinkRun">Show result</string>
+    <string name="TelegaLinkNone">No matching links</string>
+    <string name="TelegaLinkInvalid">Invalid input. Check the requested fields.</string>
+    <string name="TelegaLinkCopy">Copy result</string>
+    <string name="TelegaLinkSystemShare">Share result through Android</string>
+    <string name="TelegaLinkShareUnavailable">No app available for sharing</string>
+</resources>

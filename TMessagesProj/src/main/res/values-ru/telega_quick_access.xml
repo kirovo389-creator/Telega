@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="TelegaQuickTitle">Сохранённые ссылки Telegram</string>
+    <string name="TelegaQuickSignIn">Войди, чтобы сохранять ссылки для этого аккаунта.</string>
+    <string name="TelegaQuickSearch">Поиск ссылок</string>
+    <string name="TelegaQuickAdd">Добавить</string>
+    <string name="TelegaQuickTags">Метки</string>
+    <string name="TelegaQuickExport">Поделиться</string>
+    <string name="TelegaQuickEmpty">Сохрани ссылку на чат, канал или пост. Ссылки хранятся на устройстве.</string>
+    <string name="TelegaQuickNoMatch">Нет подходящих ссылок</string>
+    <string name="TelegaQuickManage">Действия со ссылкой</string>
+    <string name="TelegaQuickLimit">В списке может быть до 80 ссылок.</string>
+    <string name="TelegaQuickUrl">Ссылка t.me</string>
+    <string name="TelegaQuickLabel">Название (необязательно)</string>
+    <string name="TelegaQuickTag">Метка (необязательно)</string>
+    <string name="TelegaQuickPaste">Вставить ссылку Telegram</string>
+    <string name="TelegaQuickInvalid">Введи ссылку t.me на чат, пост или приглашение.</string>
+    <string name="TelegaQuickEdit">Изменить ссылку</string>
+    <string name="TelegaQuickSave">Сохранить</string>
+    <string name="TelegaQuickDuplicate">Эта ссылка уже сохранена.</string>
+    <string name="TelegaQuickAll">Все метки</string>
+    <string name="TelegaQuickPin">Закрепить вверху</string>
+    <string name="TelegaQuickUnpin">Открепить</string>
+    <string name="TelegaQuickDelete">Удалить ссылку</string>
+    <string name="TelegaQuickNoHandler">Нет приложения для открытия ссылки.</string>
+    <string name="TelegaQuickStorageError">Не удалось сохранить или прочитать ссылки на этом устройстве.</string>
+</resources>

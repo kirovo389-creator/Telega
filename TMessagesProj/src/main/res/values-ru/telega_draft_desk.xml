@@ -1,0 +1,37 @@
+<resources>
+    <string name="telega_desk_title">Мастерская черновиков</string>
+    <string name="telega_desk_intro">Хранится на этом устройстве. В Telegram ничего не отправляется.</string>
+    <string name="telega_desk_search">Поиск шаблонов</string>
+    <string name="telega_desk_category">Категория</string>
+    <string name="telega_desk_all">Все категории</string>
+    <string name="telega_desk_uncategorized">Без категории</string>
+    <string name="telega_desk_favorites">Только закреплённые</string>
+    <string name="telega_desk_add">Новый шаблон</string>
+    <string name="telega_desk_import">Импортировать резервную копию</string>
+    <string name="telega_desk_export">Копировать резервную копию JSON</string>
+    <string name="telega_desk_label">Название шаблона</string>
+    <string name="telega_desk_body">Текст ответа. Переменные: {{имя}}</string>
+    <string name="telega_desk_save">Сохранить</string>
+    <string name="telega_desk_edit">Изменить</string>
+    <string name="telega_desk_clone">Дублировать</string>
+    <string name="telega_desk_remove">Удалить</string>
+    <string name="telega_desk_remove_confirm">Удалить этот сохранённый шаблон?</string>
+    <string name="telega_desk_pin">Закрепить</string>
+    <string name="telega_desk_unpin">Открепить</string>
+    <string name="telega_desk_preview">Предпросмотр</string>
+    <string name="telega_desk_copy">Копировать</string>
+    <string name="telega_desk_copied">Скопировано</string>
+    <string name="telega_desk_invalid">Проверь название, категорию, длину текста и переменные.</string>
+    <string name="telega_desk_fill_error">Заполни все поля. Ответ должен умещаться в 4096 символов.</string>
+    <string name="telega_desk_full">Можно сохранить до 40 шаблонов.</string>
+    <string name="telega_desk_imp_hint">Вставь JSON резервной копии</string>
+    <string name="telega_desk_imp_error">Копия повреждена или недостаточно места. Ничего не импортировано.</string>
+    <string name="telega_desk_imp_done">Импорт завершён. Дубликаты пропущены.</string>
+    <string name="telega_desk_store_error">Не удалось прочитать сохранённые шаблоны. Они не были перезаписаны.</string>
+    <string name="telega_desk_empty">Нет подходящих шаблонов</string>
+    <string name="telega_desk_action">Заполнить или скопировать</string>
+    <string name="telega_desk_cancel">Отмена</string>
+    <string name="telega_desk_editable">Копировать текст</string>
+    <string name="telega_desk_copy_suffix">копия</string>
+    <string name="telega_desk_clipboard_error">Буфер обмена недоступен</string>
+</resources>

@@ -116,6 +116,7 @@ jobs:
           printf '%s' "$FIREBASE_CONFIG_BASE64" | base64 --decode > "$RUNNER_TEMP/telega-google-services.json"
           python3 scripts/validate-telega-firebase.py "$RUNNER_TEMP/telega-google-services.json"
           cp "$RUNNER_TEMP/telega-google-services.json" TMessagesProj/google-services.json
+          cp "$RUNNER_TEMP/telega-google-services.json" TMessagesProj_App/google-services.json
           keytool -exportcert -keystore TMessagesProj/config/release.keystore \
             -storepass:env ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD \
             -alias "$ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS" -file "$RUNNER_TEMP/telega-cert.der"

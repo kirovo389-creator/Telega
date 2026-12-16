@@ -1,0 +1,37 @@
+<resources>
+    <string name="telega_desk_title">Draft Desk</string>
+    <string name="telega_desk_intro">Saved on this device. Nothing is sent to Telegram.</string>
+    <string name="telega_desk_search">Search templates</string>
+    <string name="telega_desk_category">Category</string>
+    <string name="telega_desk_all">All categories</string>
+    <string name="telega_desk_uncategorized">No category</string>
+    <string name="telega_desk_favorites">Pinned only</string>
+    <string name="telega_desk_add">New template</string>
+    <string name="telega_desk_import">Import template backup</string>
+    <string name="telega_desk_export">Copy backup JSON</string>
+    <string name="telega_desk_label">Template title</string>
+    <string name="telega_desk_body">Reply text. Variables: {{name}}</string>
+    <string name="telega_desk_save">Save</string>
+    <string name="telega_desk_edit">Edit</string>
+    <string name="telega_desk_clone">Duplicate</string>
+    <string name="telega_desk_remove">Delete</string>
+    <string name="telega_desk_remove_confirm">Delete this saved template?</string>
+    <string name="telega_desk_pin">Pin</string>
+    <string name="telega_desk_unpin">Unpin</string>
+    <string name="telega_desk_preview">Preview</string>
+    <string name="telega_desk_copy">Copy</string>
+    <string name="telega_desk_copied">Copied</string>
+    <string name="telega_desk_invalid">Check title, category, text length and template variables.</string>
+    <string name="telega_desk_fill_error">Fill every field. The reply must fit within 4096 characters.</string>
+    <string name="telega_desk_full">You can save up to 40 templates.</string>
+    <string name="telega_desk_imp_hint">Paste a Draft Desk backup JSON</string>
+    <string name="telega_desk_imp_error">Invalid backup or not enough room. Nothing was imported.</string>
+    <string name="telega_desk_imp_done">Import complete; duplicate templates skipped.</string>
+    <string name="telega_desk_store_error">Cannot read the existing backup. It was not overwritten.</string>
+    <string name="telega_desk_empty">No matching templates</string>
+    <string name="telega_desk_action">Fill or copy</string>
+    <string name="telega_desk_cancel">Cancel</string>
+    <string name="telega_desk_editable">Copy text</string>
+    <string name="telega_desk_copy_suffix">copy</string>
+    <string name="telega_desk_clipboard_error">Clipboard unavailable</string>
+</resources>

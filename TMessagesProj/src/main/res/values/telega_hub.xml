@@ -31,4 +31,27 @@
     <string name="TelegaMotionPause">Pause chat particles</string>
     <string name="TelegaMotionNote">Pause snow, rain and stars without losing your choice. Other animations are unchanged.</string>
     <string name="TelegaProfileTitle">Telega profile</string>
+    <string name="TelegaHubWorkbench">Telega toolbox</string>
+    <string name="TelegaHubComposer">Message text</string>
+    <string name="TelegaHubComposerHint">Prepare text and recover a saved draft</string>
+    <string name="TelegaHubDraftDesk">Reply templates</string>
+    <string name="TelegaHubDraftDeskHint">Save reusable replies and fill placeholders</string>
+    <string name="TelegaHubLinkStudio">Telegram link studio</string>
+    <string name="TelegaHubLinkStudioHint">Create, inspect and clean links</string>
+    <string name="TelegaHubBookmarks">Saved links</string>
+    <string name="TelegaHubBookmarksHint">Keep Telegram links organized on this device</string>
+    <string name="TelegaHubReader">Reading tools</string>
+    <string name="TelegaHubReaderHint">Make manually pasted text easier to read</string>
+    <string name="TelegaHubNotifications">Notification tools</string>
+    <string name="TelegaHubNotificationsHint">Check Android settings and preview a local alert</string>
+    <string name="TelegaTimeTitle">Time tools</string>
+    <string name="TelegaTimeHint">Convert event time and format media timestamps</string>
+    <string name="TelegaTimeSource">Source zone, e.g. Europe/Moscow</string>
+    <string name="TelegaTimeTarget">Target zone, e.g. UTC</string>
+    <string name="TelegaTimeEvent">Convert event time</string>
+    <string name="TelegaTimeEventError">Check the date and timezone names. Clock-change times can be skipped or ambiguous.</string>
+    <string name="TelegaTimePositionHint">Media position, e.g. 90:05 or 1:30:05</string>
+    <string name="TelegaTimePosition">Format media timestamp</string>
+    <string name="TelegaTimePositionError">Enter minutes:seconds or hours:minutes:seconds.</string>
+    <string name="TelegaTimeCopy">Copy result</string>
 </resources>

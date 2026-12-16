@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="TelegaReaderTitle">Reading tools</string>
+    <string name="TelegaReaderInput">Paste text to read on this device</string>
+    <string name="TelegaReaderSearch">Find in text</string>
+    <string name="TelegaReaderPreviousLine">Previous line</string>
+    <string name="TelegaReaderNextLine">Next line</string>
+    <string name="TelegaReaderFindNext">Find next</string>
+    <string name="TelegaReaderBookmark">Bookmark this spot</string>
+    <string name="TelegaReaderBookmarkSaved">Bookmarked line %1$d</string>
+    <string name="TelegaReaderBookmarkGo">Go to bookmark</string>
+    <string name="TelegaReaderBookmarkNone">No bookmark on this screen yet.</string>
+    <string name="TelegaReaderStatistics">Statistics</string>
+    <string name="TelegaReaderSize">Size: %1$d</string>
+    <string name="TelegaReaderSpacing">Spacing: %1$s</string>
+    <string name="TelegaReaderMono">Monospace: %1$s</string>
+    <string name="TelegaReaderContrast">Contrast: %1$s</string>
+    <string name="TelegaReaderFocus">Focus: %1$s</string>
+    <string name="TelegaReaderPrivacy">Text stays on this screen.</string>
+    <string name="TelegaReaderFocusLine">Focus: line %1$d of %2$d</string>
+    <string name="TelegaReaderLineCount">Lines: %1$d</string>
+    <string name="TelegaReaderNeedQuery">Enter text to find.</string>
+    <string name="TelegaReaderNoMatches">No matches.</string>
+    <string name="TelegaReaderMatch">Match: line %1$d of %2$d</string>
+    <string name="TelegaReaderCounts">Words: %1$d · Characters: %2$d · Lines: %3$d</string>
+    <string name="TelegaReaderOn">on</string>
+    <string name="TelegaReaderOff">off</string>
+</resources>

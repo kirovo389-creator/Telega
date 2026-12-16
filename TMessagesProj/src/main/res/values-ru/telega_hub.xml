@@ -31,4 +31,27 @@
     <string name="TelegaMotionPause">Приостановить фоновые эффекты</string>
     <string name="TelegaMotionNote">Снег, дождь и звёзды остановятся без сброса эффекта. Другие анимации не изменятся.</string>
     <string name="TelegaProfileTitle">Профиль Телеги</string>
+    <string name="TelegaHubWorkbench">Инструменты Telega</string>
+    <string name="TelegaHubComposer">Текст сообщений</string>
+    <string name="TelegaHubComposerHint">Подготовка текста и сохранённый черновик</string>
+    <string name="TelegaHubDraftDesk">Шаблоны ответов</string>
+    <string name="TelegaHubDraftDeskHint">Сохранение ответов и заполнение полей</string>
+    <string name="TelegaHubLinkStudio">Мастер ссылок Telegram</string>
+    <string name="TelegaHubLinkStudioHint">Создание, проверка и очистка ссылок</string>
+    <string name="TelegaHubBookmarks">Закладки ссылок</string>
+    <string name="TelegaHubBookmarksHint">Хранение ссылок Telegram на устройстве</string>
+    <string name="TelegaHubReader">Инструменты чтения</string>
+    <string name="TelegaHubReaderHint">Так удобнее читать вставленный вручную текст</string>
+    <string name="TelegaHubNotifications">Инструменты уведомлений</string>
+    <string name="TelegaHubNotificationsHint">Настройки Android и локальное пробное уведомление</string>
+    <string name="TelegaTimeTitle">Инструменты времени</string>
+    <string name="TelegaTimeHint">Перевод времени встречи и таймкоды для медиа</string>
+    <string name="TelegaTimeSource">Зона источника, например Europe/Moscow</string>
+    <string name="TelegaTimeTarget">Целевая зона, например UTC</string>
+    <string name="TelegaTimeEvent">Перевести время встречи</string>
+    <string name="TelegaTimeEventError">Проверь дату и часовые пояса. При переводе часов время может отсутствовать или повторяться.</string>
+    <string name="TelegaTimePositionHint">Таймкод, например 90:05 или 1:30:05</string>
+    <string name="TelegaTimePosition">Оформить таймкод</string>
+    <string name="TelegaTimePositionError">Введи минуты:секунды или часы:минуты:секунды.</string>
+    <string name="TelegaTimeCopy">Копировать результат</string>
 </resources>

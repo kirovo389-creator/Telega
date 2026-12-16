@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="TelegaComposerTitle">Text tools</string>
+    <string name="TelegaComposerHint">Type or paste text</string>
+    <string name="TelegaComposerSplit">Split for Telegram (up to 4096)</string>
+    <string name="TelegaComposerNothingToSplit">There is no text to split</string>
+    <string name="TelegaComposerCopyPart">Copy part %1$d</string>
+    <string name="TelegaComposerCleanPaste">Remove control characters from pasted text</string>
+    <string name="TelegaComposerEscapeHtml">Escape HTML</string>
+    <string name="TelegaComposerEscapeMarkdown">Escape MarkdownV2</string>
+    <string name="TelegaComposerUsername">Check and format \@username</string>
+    <string name="TelegaComposerInvalidUsername">This is not a standard Telegram username. Availability is not checked.</string>
+    <string name="TelegaComposerDeduplicate">Remove duplicate lines</string>
+    <string name="TelegaComposerStripInvisible">Remove invisible spaces and direction marks</string>
+    <string name="TelegaComposerInspectUnicode">Inspect Unicode code points</string>
+    <string name="TelegaComposerDraft">Local draft</string>
+    <string name="TelegaComposerDraftDescription">One draft is stored on the device. Saving replaces any previous draft. Do not store passwords here.</string>
+    <string name="TelegaComposerSave">Save</string>
+    <string name="TelegaComposerSaved">Draft saved</string>
+    <string name="TelegaComposerRestore">Restore</string>
+    <string name="TelegaComposerMissingDraft">No saved draft</string>
+    <string name="TelegaComposerDelete">Delete</string>
+    <string name="TelegaComposerDeleted">Draft deleted</string>
+    <string name="TelegaComposerEmptyResult">The result is empty</string>
+    <string name="TelegaComposerCopy">Copy result</string>
+    <string name="TelegaComposerReplaceInput">Use result as input</string>
+    <string name="TelegaComposerPartDetails">%1$d / %2$d · %3$d UTF-16 units</string>
+    <string name="TelegaComposerUnicodeDetails">UTF-16: %1$d · code points: %2$d</string>
+</resources>

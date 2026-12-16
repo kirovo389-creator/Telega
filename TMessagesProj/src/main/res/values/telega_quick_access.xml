@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="TelegaQuickTitle">Saved Telegram links</string>
+    <string name="TelegaQuickSignIn">Sign in to save links for this account.</string>
+    <string name="TelegaQuickSearch">Search links</string>
+    <string name="TelegaQuickAdd">Add link</string>
+    <string name="TelegaQuickTags">Tags</string>
+    <string name="TelegaQuickExport">Share list</string>
+    <string name="TelegaQuickEmpty">Save a link to a chat, channel or post. Links stay on this device.</string>
+    <string name="TelegaQuickNoMatch">No matching links</string>
+    <string name="TelegaQuickManage">Link actions</string>
+    <string name="TelegaQuickLimit">The list can hold up to 80 links.</string>
+    <string name="TelegaQuickUrl">t.me link</string>
+    <string name="TelegaQuickLabel">Title (optional)</string>
+    <string name="TelegaQuickTag">Tag (optional)</string>
+    <string name="TelegaQuickPaste">Paste Telegram link</string>
+    <string name="TelegaQuickInvalid">Enter a regular t.me chat, post or invite link.</string>
+    <string name="TelegaQuickEdit">Edit link</string>
+    <string name="TelegaQuickSave">Save</string>
+    <string name="TelegaQuickDuplicate">This link is already saved.</string>
+    <string name="TelegaQuickAll">All tags</string>
+    <string name="TelegaQuickPin">Pin to top</string>
+    <string name="TelegaQuickUnpin">Unpin</string>
+    <string name="TelegaQuickDelete">Delete saved link</string>
+    <string name="TelegaQuickNoHandler">No app can open this link.</string>
+    <string name="TelegaQuickStorageError">Could not save or read links on this device.</string>
+</resources>

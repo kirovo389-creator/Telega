@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="TelegaNotifyTools">Notification tools</string>
+    <string name="TelegaNotifyIntro">Android settings and a local preview. The preview does not test remote delivery.</string>
+    <string name="TelegaNotifyPermission">App notification permission</string>
+    <string name="TelegaNotifyChannel">Channel: %1$s (%2$s)</string>
+    <string name="TelegaNotifyTest">Show local test notification</string>
+    <string name="TelegaNotifyTestBody">Created on this device. Server delivery was not tested.</string>
+    <string name="TelegaNotifyTestBlocked">Android has disabled the test channel.</string>
+    <string name="TelegaNotifyCopy">Copy device diagnostics</string>
+    <string name="TelegaNotifyCopied">Diagnostics copied. No chat details included.</string>
+    <string name="TelegaNotifyBattery">Background battery settings</string>
+    <string name="TelegaNotifyBatteryStatus">Exemption: %1$s; background restriction: %2$s</string>
+    <string name="TelegaNotifyBatterySettings">Open Android battery optimization</string>
+    <string name="TelegaNotifyHistory">Open Android notification history</string>
+    <string name="TelegaNotifyDnd">Do Not Disturb</string>
+    <string name="TelegaNotifyAccount">Open account notification preferences</string>
+    <string name="TelegaNotifySignIn">Sign in to open account settings.</string>
+    <string name="TelegaNotifyOn">on</string>
+    <string name="TelegaNotifyOff">off</string>
+    <string name="TelegaNotifyUnknown">unknown</string>
+    <string name="TelegaNotifyUnavailable">This system screen is not available on this device.</string>
+</resources>

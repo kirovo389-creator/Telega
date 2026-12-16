@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="TelegaComposerTitle">Инструменты текста</string>
+    <string name="TelegaComposerHint">Введи или вставь текст вручную</string>
+    <string name="TelegaComposerSplit">Разбить для Telegram (до 4096)</string>
+    <string name="TelegaComposerNothingToSplit">Нет текста для разбивки</string>
+    <string name="TelegaComposerCopyPart">Копировать часть %1$d</string>
+    <string name="TelegaComposerCleanPaste">Очистить вставку от управляющих символов</string>
+    <string name="TelegaComposerEscapeHtml">Экранировать HTML</string>
+    <string name="TelegaComposerEscapeMarkdown">Экранировать MarkdownV2</string>
+    <string name="TelegaComposerUsername">Проверить и оформить \@username</string>
+    <string name="TelegaComposerInvalidUsername">Не похоже на обычный Telegram username. Доступность имени не проверяется.</string>
+    <string name="TelegaComposerDeduplicate">Убрать повторяющиеся строки</string>
+    <string name="TelegaComposerStripInvisible">Удалить скрытые пробелы и метки направления</string>
+    <string name="TelegaComposerInspectUnicode">Проверить Unicode-коды</string>
+    <string name="TelegaComposerDraft">Локальный черновик</string>
+    <string name="TelegaComposerDraftDescription">Один черновик на устройстве. Новый текст заменит предыдущий. Не сохраняй здесь пароли.</string>
+    <string name="TelegaComposerSave">Сохранить</string>
+    <string name="TelegaComposerSaved">Черновик сохранён</string>
+    <string name="TelegaComposerRestore">Восстановить</string>
+    <string name="TelegaComposerMissingDraft">Сохранённого черновика нет</string>
+    <string name="TelegaComposerDelete">Удалить</string>
+    <string name="TelegaComposerDeleted">Черновик удалён</string>
+    <string name="TelegaComposerEmptyResult">Результат пуст</string>
+    <string name="TelegaComposerCopy">Копировать результат</string>
+    <string name="TelegaComposerReplaceInput">Подставить в поле</string>
+    <string name="TelegaComposerPartDetails">%1$d / %2$d · %3$d ед. UTF-16</string>
+    <string name="TelegaComposerUnicodeDetails">UTF-16: %1$d · кодовых точек: %2$d</string>
+</resources>

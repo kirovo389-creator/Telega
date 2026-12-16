@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="TelegaReaderTitle">Инструменты чтения</string>
+    <string name="TelegaReaderInput">Вставьте текст для локального чтения</string>
+    <string name="TelegaReaderSearch">Найти в тексте</string>
+    <string name="TelegaReaderPreviousLine">Строка ↑</string>
+    <string name="TelegaReaderNextLine">Строка ↓</string>
+    <string name="TelegaReaderFindNext">Найти далее</string>
+    <string name="TelegaReaderBookmark">Запомнить место</string>
+    <string name="TelegaReaderBookmarkSaved">Место сохранено: строка %1$d</string>
+    <string name="TelegaReaderBookmarkGo">К закладке</string>
+    <string name="TelegaReaderBookmarkNone">На этом экране пока нет закладки.</string>
+    <string name="TelegaReaderStatistics">Статистика</string>
+    <string name="TelegaReaderSize">Размер: %1$d</string>
+    <string name="TelegaReaderSpacing">Интервал: %1$s</string>
+    <string name="TelegaReaderMono">Моноширинный: %1$s</string>
+    <string name="TelegaReaderContrast">Контраст: %1$s</string>
+    <string name="TelegaReaderFocus">Фокус: %1$s</string>
+    <string name="TelegaReaderPrivacy">Текст остаётся только на этом экране.</string>
+    <string name="TelegaReaderFocusLine">Фокус: строка %1$d из %2$d</string>
+    <string name="TelegaReaderLineCount">Строк: %1$d</string>
+    <string name="TelegaReaderNeedQuery">Введите текст для поиска.</string>
+    <string name="TelegaReaderNoMatches">Совпадений нет.</string>
+    <string name="TelegaReaderMatch">Найдено: строка %1$d из %2$d</string>
+    <string name="TelegaReaderCounts">Слова: %1$d · Символы: %2$d · Строки: %3$d</string>
+    <string name="TelegaReaderOn">вкл.</string>
+    <string name="TelegaReaderOff">выкл.</string>
+</resources>

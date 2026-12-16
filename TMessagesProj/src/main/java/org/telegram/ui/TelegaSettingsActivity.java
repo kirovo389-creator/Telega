@@ -116,6 +116,16 @@ public class TelegaSettingsActivity extends BaseFragment {
         row(tools, R.drawable.telega_ic_robot, R.string.TelegaHubPlugins, R.string.TelegaHubPluginsHint, PluginManagerActivity::new);
         row(tools, R.drawable.telega_ic_robot, R.string.TelegaHubAgent, R.string.TelegaHubAgentHint, TelegaOtherSettingsActivity::new);
 
+        Section workbench = section(context, R.string.TelegaHubWorkbench);
+        row(workbench, R.drawable.telega_ic_chat, R.string.TelegaHubComposer, R.string.TelegaHubComposerHint, TelegaComposerToolsActivity::new);
+        row(workbench, R.drawable.telega_ic_chat, R.string.TelegaHubDraftDesk, R.string.TelegaHubDraftDeskHint, TelegaDraftDeskActivity::new);
+        row(workbench, R.drawable.telega_ic_wind, R.string.TelegaHubLinkStudio, R.string.TelegaHubLinkStudioHint, TelegaLinkStudioActivity::new);
+        row(workbench, R.drawable.telega_ic_wind, R.string.TelegaHubBookmarks, R.string.TelegaHubBookmarksHint, TelegaQuickAccessActivity::new);
+        row(workbench, R.drawable.telega_ic_user, R.string.TelegaHubReader, R.string.TelegaHubReaderHint, TelegaAccessibilityToolsActivity::new);
+        row(workbench, R.drawable.telega_ic_robot, R.string.TelegaHubNotifications, R.string.TelegaHubNotificationsHint, TelegaNotificationToolsActivity::new);
+
+        row(workbench, R.drawable.telega_ic_chat, R.string.TelegaTimeTitle, R.string.TelegaTimeHint, TelegaTimeToolsActivity::new);
+
         Section advanced = section(context, R.string.TelegaHubAdvanced);
         row(advanced, R.drawable.telega_ic_wind, R.string.TelegaHubNetwork, R.string.TelegaHubNetworkHint, TelegaLocalBypassSettingsActivity::new);
         row(advanced, R.drawable.telega_ic_chat, R.string.TelegaHubMax, R.string.TelegaHubMaxHint, TelegaMaxActivity::new);

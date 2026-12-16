@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="TelegaNotifyTools">Инструменты уведомлений</string>
+    <string name="TelegaNotifyIntro">Настройки Android и локальная проверка. Она не проверяет доставку с сервера.</string>
+    <string name="TelegaNotifyPermission">Разрешение уведомлений приложения</string>
+    <string name="TelegaNotifyChannel">Канал: %1$s (%2$s)</string>
+    <string name="TelegaNotifyTest">Показать локальное тестовое уведомление</string>
+    <string name="TelegaNotifyTestBody">Оно создано на устройстве. Доставка с сервера не проверялась.</string>
+    <string name="TelegaNotifyTestBlocked">Тестовый канал отключён в Android.</string>
+    <string name="TelegaNotifyCopy">Скопировать диагностику устройства</string>
+    <string name="TelegaNotifyCopied">Диагностика скопирована без данных чатов.</string>
+    <string name="TelegaNotifyBattery">Ограничения фоновой работы</string>
+    <string name="TelegaNotifyBatteryStatus">Исключение из оптимизации: %1$s; фоновое ограничение: %2$s</string>
+    <string name="TelegaNotifyBatterySettings">Открыть оптимизацию батареи Android</string>
+    <string name="TelegaNotifyHistory">Открыть историю уведомлений Android</string>
+    <string name="TelegaNotifyDnd">Не беспокоить</string>
+    <string name="TelegaNotifyAccount">Открыть настройки уведомлений аккаунта</string>
+    <string name="TelegaNotifySignIn">Для настроек аккаунта нужно войти.</string>
+    <string name="TelegaNotifyOn">включено</string>
+    <string name="TelegaNotifyOff">выключено</string>
+    <string name="TelegaNotifyUnknown">неизвестно</string>
+    <string name="TelegaNotifyUnavailable">Этот экран Android недоступен на устройстве.</string>
+</resources>

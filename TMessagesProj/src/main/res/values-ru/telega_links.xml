@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="TelegaLinkStudio">Мастерская ссылок</string>
+    <string name="TelegaLinkStudioInfo">Обрабатывайте ссылки без сети. Адреса не открываются и не загружаются автоматически.</string>
+    <string name="TelegaLinkClean">Убрать метки отслеживания</string>
+    <string name="TelegaLinkPublic">Ссылка на публичное сообщение</string>
+    <string name="TelegaLinkPrivate">Ссылка на закрытое сообщение</string>
+    <string name="TelegaLinkBot">Стартовая ссылка бота</string>
+    <string name="TelegaLinkProfile">Ссылка на профиль</string>
+    <string name="TelegaLinkInspect">Проверить адрес</string>
+    <string name="TelegaLinkExtract">Извлечь ссылки Telegram из текста</string>
+    <string name="TelegaLinkShare">Создать ссылку «Поделиться»</string>
+    <string name="TelegaLinkChatId">ID чата (число или префикс -100)</string>
+    <string name="TelegaLinkUsername">Имя пользователя или @username</string>
+    <string name="TelegaLinkPastedText">Вставьте текст со ссылками</string>
+    <string name="TelegaLinkUrl">Полный адрес со схемой</string>
+    <string name="TelegaLinkMessageId">ID сообщения</string>
+    <string name="TelegaLinkPayload">Параметр старта (1–64: латиница, цифры, _ или -)</string>
+    <string name="TelegaLinkShareText">Необязательный текст</string>
+    <string name="TelegaLinkRun">Показать результат</string>
+    <string name="TelegaLinkNone">Подходящих ссылок нет</string>
+    <string name="TelegaLinkInvalid">Неверные данные. Проверьте поля.</string>
+    <string name="TelegaLinkCopy">Скопировать результат</string>
+    <string name="TelegaLinkSystemShare">Поделиться через Android</string>
+    <string name="TelegaLinkShareUnavailable">Нет приложения для отправки</string>
+</resources>
