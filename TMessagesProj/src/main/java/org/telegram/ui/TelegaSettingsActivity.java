@@ -1,77 +1,51 @@
 package org.telegram.ui;
 
+import static org.telegram.messenger.AndroidUtilities.dp;
+import static org.telegram.messenger.LocaleController.getString;
+
+import android.animation.ValueAnimator;
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.RectF;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.Typeface;
-import android.util.TypedValue;
+import android.graphics.drawable.RippleDrawable;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.animation.PathInterpolator;
 import android.view.View;
-import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.core.graphics.ColorUtils;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
-import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
-import org.telegram.ui.Components.RecyclerListView;
 
-/**
- * Telega settings hub — iOS Settings style:
- * Gray canvas, inset grouped rows, restrained typography, vector leading icons.
- */
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Locale;
+
+/** Telega-specific settings. Search filters only the settings on this screen. */
 public class TelegaSettingsActivity extends BaseFragment {
-
-    private int headerRow;
-    private int messagesRow;
-    private int translatorRow;
-    private int archiveRow;
-    private int otherRow;
-    private int antiBotRow;
-    private int proxyRow;
-    private int profileRow;
-    private int customRow;
-    private int maxRow;
-    private int footerRow;
-    private int rowCount;
-
-    @Override
-    public boolean onFragmentCreate() {
-        super.onFragmentCreate();
-        rowCount = 0;
-        headerRow = rowCount++;
-        proxyRow = rowCount++;
-        messagesRow = rowCount++;
-        translatorRow = rowCount++;
-        archiveRow = rowCount++;
-        otherRow = rowCount++;
-        antiBotRow = rowCount++;
-        profileRow = rowCount++;
-        customRow = rowCount++;
-        maxRow = rowCount++;
-        footerRow = rowCount++;
-        return true;
-    }
+    private final ArrayList<Section> sections = new ArrayList<>();
+    private TextView noResults;
+    private LinearLayout content;
+    private String query = "";
+    private boolean introPlayed;
 
     @Override
     public View createView(Context context) {
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
         actionBar.setAllowOverlayTitle(true);
-        actionBar.setTitle("Telega");
-        actionBar.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
-        actionBar.setTitleColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-        actionBar.setItemsColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText), false);
+        actionBar.setTitle(getString(R.string.AppName));
         actionBar.setCastShadows(false);
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
@@ -81,206 +55,217 @@ public class TelegaSettingsActivity extends BaseFragment {
         });
 
         FrameLayout root = new FrameLayout(context);
-        root.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
-        fragmentView = root;
+        root.setBackgroundColor(color(Theme.key_windowBackgroundGray));
+        ScrollView scroll = new ScrollView(context);
+        scroll.setFillViewport(true);
+        root.addView(scroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        content = new LinearLayout(context);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPaddingRelative(dp(16), dp(12), dp(16), dp(28));
+        content.setFocusableInTouchMode(true);
+        scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
 
-        RecyclerListView listView = new RecyclerListView(context);
-        listView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
-        listView.setAdapter(new ListAdapter(context));
-        listView.setClipToPadding(false);
-        listView.setPadding(0, AndroidUtilities.dp(8), 0, AndroidUtilities.dp(32));
-        listView.setSelectorDrawableColor(0);
-        root.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        int accent = color(Theme.key_featuredStickers_addButton);
+        LinearLayout banner = column(context);
+        banner.setPaddingRelative(dp(18), dp(16), dp(18), dp(16));
+        banner.setBackground(Theme.createRoundRectDrawable(dp(18),
+                ColorUtils.blendARGB(color(Theme.key_windowBackgroundWhite), accent, .10f)));
+        LinearLayout bannerLine = new LinearLayout(context);
+        bannerLine.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView mark = new ImageView(context);
+        mark.setImageResource(R.mipmap.telega_launcher_round);
+        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(dp(54), dp(54));
+        markParams.setMarginEnd(dp(12));
+        bannerLine.addView(mark, markParams);
+        LinearLayout summary = column(context);
+        summary.addView(label(context, getString(R.string.AppName), 24, Theme.key_windowBackgroundWhiteBlackText, true));
+        summary.addView(label(context, getString(R.string.TelegaHubIntro), 14, Theme.key_windowBackgroundWhiteGrayText, false));
+        bannerLine.addView(summary, new LinearLayout.LayoutParams(0, -2, 1));
+        banner.addView(bannerLine, LayoutHelper.createLinear(-1, -2));
+        content.addView(banner, LayoutHelper.createLinear(-1, -2));
 
-        listView.setOnItemClickListener((view, position) -> {
-            if (position == messagesRow) {
-                presentFragment(new TelegaMessagesSettingsActivity());
-            } else if (position == translatorRow) {
-                presentFragment(new TelegaTranslatorSettingsActivity());
-            } else if (position == archiveRow) {
-                presentFragment(new TelegaArchiveSettingsActivity());
-            } else if (position == otherRow) {
-                presentFragment(new TelegaOtherSettingsActivity());
-            } else if (position == antiBotRow) {
-                presentFragment(new TelegaAntiBotSettingsActivity());
-            } else if (position == proxyRow) {
-                presentFragment(new TelegaLocalBypassSettingsActivity());
-            } else if (position == customRow) {
-                presentFragment(new TelegaCustomizationActivity());
-            } else if (position == profileRow) {
-                presentFragment(new TelegaProfileSettingsActivity());
-            } else if (position == maxRow) {
-                presentFragment(new TelegaMaxActivity());
+        EditText search = new EditText(context);
+        search.setSingleLine(true);
+        search.setTextSize(15);
+        search.setTextColor(color(Theme.key_windowBackgroundWhiteBlackText));
+        search.setHintTextColor(color(Theme.key_windowBackgroundWhiteGrayText));
+        search.setHint(getString(R.string.TelegaHubSearch));
+        search.setPaddingRelative(dp(14), dp(6), dp(14), dp(6));
+        search.setMinimumHeight(dp(48));
+        search.setBackground(Theme.createRoundRectDrawable(dp(14), color(Theme.key_windowBackgroundWhite)));
+        LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(-1, -2);
+        searchParams.topMargin = dp(12);
+        content.addView(search, searchParams);
+        search.setText(query);
+        content.requestFocus();
+
+        sections.clear();
+        Section look = section(context, R.string.TelegaHubAppearance);
+        row(look, R.drawable.telega_ic_user, R.string.TelegaHubProfile, R.string.TelegaHubProfileHint, TelegaProfileSettingsActivity::new);
+        row(look, R.drawable.telega_ic_snow, R.string.TelegaHubEffects, R.string.TelegaHubEffectsHint, TelegaCustomizationActivity::new);
+
+        Section chats = section(context, R.string.TelegaHubChats);
+        row(chats, R.drawable.telega_ic_chat, R.string.TelegaHubMessages, R.string.TelegaHubMessagesHint, TelegaMessagesSettingsActivity::new);
+        row(chats, R.drawable.msg_translate, R.string.TelegaHubTranslate, R.string.TelegaHubTranslateHint, TelegaTranslatorSettingsActivity::new);
+        row(chats, R.drawable.telega_ic_chat, R.string.TelegaHubArchive, R.string.TelegaHubArchiveHint, TelegaArchiveSettingsActivity::new);
+        row(chats, R.drawable.telega_ic_robot, R.string.TelegaHubAntiBot, R.string.TelegaHubAntiBotHint, TelegaAntiBotSettingsActivity::new);
+
+        Section tools = section(context, R.string.TelegaHubTools);
+        row(tools, R.drawable.telega_ic_robot, R.string.TelegaHubPlugins, R.string.TelegaHubPluginsHint, PluginManagerActivity::new);
+        row(tools, R.drawable.telega_ic_robot, R.string.TelegaHubAgent, R.string.TelegaHubAgentHint, TelegaOtherSettingsActivity::new);
+
+        Section advanced = section(context, R.string.TelegaHubAdvanced);
+        row(advanced, R.drawable.telega_ic_wind, R.string.TelegaHubNetwork, R.string.TelegaHubNetworkHint, TelegaLocalBypassSettingsActivity::new);
+        row(advanced, R.drawable.telega_ic_chat, R.string.TelegaHubMax, R.string.TelegaHubMaxHint, TelegaMaxActivity::new);
+
+        noResults = label(context, getString(R.string.TelegaHubNoResults), 15,
+                Theme.key_windowBackgroundWhiteGrayText, false);
+        noResults.setGravity(Gravity.CENTER);
+        noResults.setPadding(dp(16), dp(24), dp(16), dp(24));
+        content.addView(noResults, LayoutHelper.createLinear(-1, -2));
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                query = s.toString();
+                filter();
             }
+            @Override public void afterTextChanged(Editable s) {}
         });
+        filter();
 
-        return fragmentView;
+        fragmentView = root;
+        if (!introPlayed && (android.os.Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled())) {
+            introPlayed = true;
+            banner.setAlpha(0f);
+            banner.setTranslationY(dp(8));
+            banner.animate().alpha(1f).translationY(0f).setDuration(240)
+                    .setInterpolator(new PathInterpolator(.22f, .8f, .24f, 1f)).start();
+        }
+        return root;
     }
 
-    private class ListAdapter extends RecyclerListView.SelectionAdapter {
-        private final Context ctx;
-
-        ListAdapter(Context c) { ctx = c; }
-
-        @Override
-        public boolean isEnabled(RecyclerView.ViewHolder holder) {
-            int t = holder.getItemViewType();
-            return t == 1;
-        }
-
-        @Override
-        public int getItemCount() { return rowCount; }
-
-        @Override
-        public int getItemViewType(int position) {
-            if (position == headerRow) return 0;
-            if (position == footerRow) return 2;
-            return 1;
-        }
-
-        @Override
-        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            View v;
-            if (viewType == 0) {
-                TextView tv = new TextView(ctx);
-                tv.setText("НАСТРОЙКИ");
-                tv.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
-                tv.setTypeface(Typeface.DEFAULT_BOLD);
-                tv.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText3));
-                tv.setPadding(AndroidUtilities.dp(32), AndroidUtilities.dp(18), AndroidUtilities.dp(32), AndroidUtilities.dp(8));
-                v = tv;
-            } else if (viewType == 2) {
-                TextView tv = new TextView(ctx);
-                tv.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
-                tv.setGravity(Gravity.CENTER);
-                tv.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText3));
-                tv.setPadding(AndroidUtilities.dp(32), AndroidUtilities.dp(16), AndroidUtilities.dp(32), AndroidUtilities.dp(8));
-                tv.setText("Дополнительные возможности Telega");
-                v = tv;
-            } else {
-                v = new CategoryCell(ctx);
-            }
-            v.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            return new RecyclerListView.Holder(v);
-        }
-
-        @Override
-        public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
-            if (holder.getItemViewType() != 1) return;
-            CategoryCell cell = (CategoryCell) holder.itemView;
-            boolean first = position == proxyRow;
-            boolean last = position == maxRow;
-            if (position == messagesRow) {
-                cell.setData(R.drawable.telega_ic_chat, "Сообщения", "Удалённые и изменённые", first, last);
-            } else if (position == translatorRow) {
-                cell.setData(R.drawable.msg_translate, "Переводчик", "Автоперевод сообщений на устройстве", first, last);
-            } else if (position == archiveRow) {
-                cell.setData(R.drawable.telega_ic_chat, "Скрыть архив", "Скрыть чаты и уведомления из архива", first, last);
-            } else if (position == otherRow) {
-                cell.setData(R.drawable.telega_ic_robot, "Другое", "ИИ-агент", first, last);
-            } else if (position == antiBotRow) {
-                cell.setData(R.drawable.telega_ic_robot, "Анти-бот", "Скрывать и заглушать ботов", first, last);
-            } else if (position == proxyRow) {
-                cell.setData(R.drawable.telega_ic_wind, "BETA", "Собственный сервер Cloudflare • Без VPN", first, last);
-            } else if (position == profileRow) {
-                cell.setData(R.drawable.telega_ic_user, "Профиль", "Истории и настройки профиля", first, last);
-            } else if (position == customRow) {
-                cell.setData(R.drawable.telega_ic_snow, "Эффекты", "Снег, дождь, звёзды и стекло", first, last);
-            } else if (position == maxRow) {
-                cell.setData(R.drawable.telega_ic_chat, "Страница MAX", "Официальная веб-версия MAX и вход в аккаунт", first, last);
-            }
-        }
+    private Section section(Context context, int labelId) {
+        Section section = new Section();
+        section.title = getString(labelId);
+        section.root = column(context);
+        TextView header = label(context, section.title, 13, Theme.key_windowBackgroundWhiteGrayText, true);
+        header.setPaddingRelative(dp(6), dp(18), dp(6), dp(7));
+        if (android.os.Build.VERSION.SDK_INT >= 28) header.setAccessibilityHeading(true);
+        section.root.addView(header, LayoutHelper.createLinear(-1, -2));
+        section.rows = column(context);
+        section.rows.setBackground(Theme.createRoundRectDrawable(dp(16), color(Theme.key_windowBackgroundWhite)));
+        section.rows.setClipToOutline(true);
+        section.root.addView(section.rows, LayoutHelper.createLinear(-1, -2));
+        content.addView(section.root, LayoutHelper.createLinear(-1, -2));
+        sections.add(section);
+        return section;
     }
 
-    private static class CategoryCell extends FrameLayout {
-        private final ImageView iconView;
-        private final TextView title;
-        private final TextView subtitle;
-        private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF rect = new RectF();
-        private boolean first, last;
+    private void row(Section section, int icon, int titleId, int subtitleId, Destination action) {
+        Context context = section.root.getContext();
+        String title = getString(titleId), subtitle = getString(subtitleId);
+        LinearLayout row = new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPaddingRelative(dp(12), dp(9), dp(12), dp(9));
+        row.setMinimumHeight(dp(58));
+        int accent = color(Theme.key_featuredStickers_addButton);
+        row.setBackground(new RippleDrawable(
+                ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 36)), null,
+                Theme.createRoundRectDrawable(dp(0), Color.WHITE)));
 
-        CategoryCell(Context context) {
-            super(context);
-            setWillNotDraw(false);
-            setPadding(AndroidUtilities.dp(16), 0, AndroidUtilities.dp(16), 0);
+        ImageView image = new ImageView(context);
+        image.setImageResource(icon);
+        image.setColorFilter(accent);
+        image.setPadding(dp(7), dp(7), dp(7), dp(7));
+        image.setBackground(Theme.createRoundRectDrawable(dp(10),
+                ColorUtils.blendARGB(color(Theme.key_windowBackgroundWhite), accent, .13f)));
+        image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(36), dp(36));
+        iconParams.setMarginEnd(dp(12));
+        row.addView(image, iconParams);
 
-            LinearLayout row = new LinearLayout(context);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(AndroidUtilities.dp(16), AndroidUtilities.dp(11), AndroidUtilities.dp(14), AndroidUtilities.dp(11));
-            addView(row, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        LinearLayout text = column(context);
+        text.addView(label(context, title, 16, Theme.key_windowBackgroundWhiteBlackText, true));
+        text.addView(label(context, subtitle, 13, Theme.key_windowBackgroundWhiteGrayText, false));
+        row.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView arrow = label(context, "›", 24, Theme.key_windowBackgroundWhiteGrayText, false);
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        if (row.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) arrow.setScaleX(-1);
+        LinearLayout.LayoutParams arrowParams = new LinearLayout.LayoutParams(-2, -2);
+        arrowParams.setMarginStart(dp(8));
+        row.addView(arrow, arrowParams);
 
-            iconView = new ImageView(context);
-            iconView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            iconView.setColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-            row.addView(iconView, LayoutHelper.createLinear(36, 36, Gravity.CENTER_VERTICAL, 0, 0, 14, 0));
+        row.setFocusable(true);
+        row.setOnClickListener(v -> presentFragment(action.create()));
+        section.rows.addView(row, LayoutHelper.createLinear(-1, -2));
+        section.entries.add(new Entry(row, normalize(section.title + " " + title + " " + subtitle)));
+    }
 
-            LinearLayout texts = new LinearLayout(context);
-            texts.setOrientation(LinearLayout.VERTICAL);
-            row.addView(texts, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f, Gravity.CENTER_VERTICAL));
-
-            title = new TextView(context);
-            title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 17);
-            title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-            texts.addView(title);
-
-            subtitle = new TextView(context);
-            subtitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
-            subtitle.setTextColor(ColorUtils.setAlphaComponent(
-                    Theme.getColor(Theme.key_windowBackgroundWhiteBlackText), (int) (0.55f * 255)));
-            texts.addView(subtitle, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 1, 0, 0));
-
-            TextView chevron = new TextView(context);
-            chevron.setText("›");
-            chevron.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
-            chevron.setTextColor(ColorUtils.setAlphaComponent(
-                    Theme.getColor(Theme.key_windowBackgroundWhiteBlackText), (int) (0.3f * 255)));
-            row.addView(chevron, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
-
-            bgPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-        }
-
-        void setData(int icon, String t, String s, boolean isFirst, boolean isLast) {
-            boolean beta = icon == R.drawable.telega_ic_wind;
-            int accent = Theme.getColor(Theme.key_featuredStickers_addButton);
-            android.graphics.drawable.GradientDrawable tile = new android.graphics.drawable.GradientDrawable();
-            tile.setColor(beta ? 0xFFFF8126 : ColorUtils.setAlphaComponent(accent, 32));
-            tile.setCornerRadius(AndroidUtilities.dp(11));
-            iconView.setBackground(tile);
-            iconView.setColorFilter(beta ? 0xFFFFFFFF : accent);
-            int pad = AndroidUtilities.dp(7);
-            iconView.setPadding(pad, pad, pad, pad);
-            iconView.setImageResource(icon);
-            title.setText(t);
-            subtitle.setText(s);
-            first = isFirst;
-            last = isLast;
-            invalidate();
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            float r = AndroidUtilities.dp(12);
-            float inset = AndroidUtilities.dp(16);
-            rect.set(inset, 0, getWidth() - inset, getHeight());
-            float tl = first ? r : 0, tr = first ? r : 0, br = last ? r : 0, bl = last ? r : 0;
-            Path path = new Path();
-            path.addRoundRect(rect, new float[]{tl, tl, tr, tr, br, br, bl, bl}, Path.Direction.CW);
-            canvas.drawPath(path, bgPaint);
-            if (!last) {
-                Paint divider = new Paint();
-                divider.setColor(ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_divider), 80));
-                float left = inset + AndroidUtilities.dp(50);
-                canvas.drawRect(left, getHeight() - AndroidUtilities.dpf2(0.33f), getWidth() - inset, getHeight(), divider);
+    private void filter() {
+        String normalized = normalize(query).trim();
+        String[] tokens = normalized.isEmpty() ? new String[0] : normalized.split("\\s+");
+        boolean found = false;
+        for (Section section : sections) {
+            boolean show = false;
+            for (Entry entry : section.entries) {
+                boolean match = true;
+                for (String token : tokens) {
+                    if (!entry.search.contains(token)) {
+                        match = false;
+                        break;
+                    }
+                }
+                entry.view.setVisibility(match ? View.VISIBLE : View.GONE);
+                show |= match;
             }
+            section.root.setVisibility(show ? View.VISIBLE : View.GONE);
+            found |= show;
         }
+        noResults.setVisibility(found ? View.GONE : View.VISIBLE);
+    }
 
-        @Override
-        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-            setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec),
-                    Math.max(getMeasuredHeight(), AndroidUtilities.dp(52)));
+    private static String normalize(String value) {
+        return Normalizer.normalize(value, Normalizer.Form.NFC)
+                .toLowerCase(Locale.ROOT).replace('ё', 'е');
+    }
+
+    private static TextView label(Context context, String text, int sp, int themeKey, boolean bold) {
+        TextView view = new TextView(context);
+        view.setText(text);
+        view.setTextSize(sp);
+        view.setTextColor(color(themeKey));
+        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        return view;
+    }
+
+    private static LinearLayout column(Context context) {
+        LinearLayout layout = new LinearLayout(context);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        return layout;
+    }
+
+    private static int color(int key) {
+        return Theme.getColor(key);
+    }
+
+    private interface Destination {
+        BaseFragment create();
+    }
+
+    private static final class Section {
+        final ArrayList<Entry> entries = new ArrayList<>();
+        String title;
+        LinearLayout root, rows;
+    }
+
+    private static final class Entry {
+        final View view;
+        final String search;
+
+        Entry(View view, String search) {
+            this.view = view;
+            this.search = search;
         }
     }
 }

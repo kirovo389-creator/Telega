@@ -16,6 +16,7 @@ import android.widget.Toast;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.messenger.TelegaProfileColor;
+import org.telegram.messenger.TelegaLocalStyle;
 import org.telegram.messenger.TelegaSettings;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
@@ -25,6 +26,8 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.TelegaAvatarFrameView;
+import org.telegram.ui.Stars.StarsIntroActivity;
 
 /** Profile-related privacy and presentation options. */
 public class TelegaProfileSettingsActivity extends BaseFragment {
@@ -74,6 +77,55 @@ public class TelegaProfileSettingsActivity extends BaseFragment {
         content.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        content.addView(sectionTitle(context, context.getString(R.string.TelegaLocalStyleTitle)));
+        LinearLayout localStyleCard = card(context);
+        content.addView(localStyleCard, cardLp());
+        TextCheckCell localStyle = new TextCheckCell(context);
+        localStyle.setTextAndCheck(context.getString(R.string.TelegaLocalStyleToggle),
+                TelegaLocalStyle.isEnabled(context), false);
+        localStyle.setOnClickListener(v -> {
+            boolean enabled = !TelegaLocalStyle.isEnabled(context);
+            TelegaLocalStyle.set(context, enabled, TelegaLocalStyle.getStyle(context));
+            localStyle.setChecked(enabled);
+            TelegaAvatarFrameView.refreshAll();
+        });
+        localStyleCard.addView(localStyle, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView style = actionButton(context, localStyleName(context), false);
+        style.setOnClickListener(v -> {
+            if (getParentActivity() == null) return;
+            AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+            builder.setTitle(context.getString(R.string.TelegaLocalStyleChoose));
+            builder.setItems(new CharSequence[] {
+                    context.getString(R.string.TelegaLocalStyleGold),
+                    context.getString(R.string.TelegaLocalStyleAurora)
+            }, (d, which) -> {
+                TelegaLocalStyle.set(context, TelegaLocalStyle.isEnabled(context), which);
+                style.setText(localStyleName(context));
+                TelegaAvatarFrameView.refreshAll();
+            });
+            showDialog(builder.create());
+        });
+        localStyleCard.addView(style, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, AndroidUtilities.dp(48)));
+        localStyleCard.addView(note(context, R.string.TelegaLocalStyleNote));
+
+        content.addView(sectionTitle(context, context.getString(R.string.MenuTelegramStars)));
+        LinearLayout starsCard = card(context);
+        content.addView(starsCard, cardLp());
+        TextView stars = actionButton(context, context.getString(R.string.TelegaLocalStyleOpenStars), false);
+        stars.setOnClickListener(v -> {
+            if (!UserConfig.getInstance(currentAccount).isClientActivated()) {
+                toast(context.getString(R.string.TelegaLocalStyleSignIn));
+                return;
+            }
+            presentFragment(new StarsIntroActivity());
+        });
+        starsCard.addView(stars, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, AndroidUtilities.dp(48)));
+        starsCard.addView(note(context, R.string.TelegaLocalStyleStarsNote));
 
         content.addView(sectionTitle(context, "ЦВЕТ ПРОФИЛЯ"));
         LinearLayout colorCard = card(context);
@@ -169,6 +221,21 @@ public class TelegaProfileSettingsActivity extends BaseFragment {
 
         fragmentView = root;
         return fragmentView;
+    }
+
+    private static String localStyleName(Context context) {
+        return context.getString(TelegaLocalStyle.getStyle(context) == TelegaLocalStyle.AURORA
+                ? R.string.TelegaLocalStyleAurora : R.string.TelegaLocalStyleGold);
+    }
+
+    private static TextView note(Context context, int label) {
+        TextView view = new TextView(context);
+        view.setText(label);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        view.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
+        view.setPadding(AndroidUtilities.dp(16), AndroidUtilities.dp(4),
+                AndroidUtilities.dp(16), AndroidUtilities.dp(14));
+        return view;
     }
 
     private void showPalette(Context context) {

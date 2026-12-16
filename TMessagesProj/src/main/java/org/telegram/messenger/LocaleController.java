@@ -4440,12 +4440,28 @@ public class LocaleController {
         return localizationInternal.getByResName(key);
     }
 
+    // A Telegram language pack must not rebrand Telega as the official app.
+    // The launcher name, build variant and local UI copy come from bundled resources.
+    private static boolean useBundledTelegaBrand(String key, @StringRes int stringRes) {
+        return stringRes == R.string.AppName || stringRes == R.string.AppNameBeta
+            || stringRes == R.string.TelegramVersion
+            || stringRes == R.string.StorageUsageTelegram || stringRes == R.string.StorageUsageTelegramLess
+            || stringRes == R.string.ClearTelegramCache || stringRes == R.string.TelegramCacheSize
+            || stringRes == R.string.OptimizingTelegram || stringRes == R.string.UpdateTelegram
+            || "AppName".equals(key) || "AppNameBeta".equals(key)
+            || "TelegramVersion".equals(key)
+            || "StorageUsageTelegram".equals(key) || "StorageUsageTelegramLess".equals(key)
+            || "ClearTelegramCache".equals(key) || "TelegramCacheSize".equals(key)
+            || "OptimizingTelegram".equals(key) || "UpdateTelegram".equals(key);
+    }
+
     @Nullable
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
         final Context context = ApplicationLoader.applicationContext;
         String value;
 
-        if (BuildVars.USE_CLOUD_STRINGS) {
+        if (BuildVars.USE_CLOUD_STRINGS && !useBundledTelegaBrand(key, stringRes)
+                && !useBundledTelegaBrand(fallback, 0)) {
             value = localizationExternal.getByResNameOrResId(context, key, stringRes);
             if (value != null) {
                 return value;

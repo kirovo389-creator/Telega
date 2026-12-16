@@ -6,12 +6,11 @@ Internal Java classes still use the upstream `org.telegram.*` namespace. Those n
 
 ## Android APK builds
 
-Each update to `main` starts the GitHub Actions workflow that builds the universal debug APK. When the build succeeds, the APK is attached to a prerelease on GitHub Releases.
+Stable Telega uses the universal `assembleAfatRelease` variant, package `org.telega.messenger`, and asset `Telega.apk`. Beta is a separate, opt-in build and uses `org.telega.messenger.beta`.
 
-- [Download the latest Telega APK](https://github.com/Kirovo389-creator/Telega/releases)
-- [View APK build workflow](https://github.com/Kirovo389-creator/Telega/actions/workflows/build-apk.yml)
-
-The APK is a debug build, not a production-signed release.
+- [GitHub Releases](https://github.com/kirovo389-creator/Telega/releases)
+- [APK workflow](https://github.com/kirovo389-creator/Telega/actions/workflows/build-apk.yml)
+- [Stable release and push prerequisites](docs/telega-modernization.md)
 
 ## Configuring Telega
 

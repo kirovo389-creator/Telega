@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="TelegaLocalStyleTitle">Локальный стиль</string>
+    <string name="TelegaLocalStyleToggle">Включить рамку аватара</string>
+    <string name="TelegaLocalStyleChoose">Выбрать рамку аватара</string>
+    <string name="TelegaLocalStyleGold">Золото</string>
+    <string name="TelegaLocalStyleAurora">Аврора</string>
+    <string name="TelegaLocalStyleNote">Рамку видишь только ты на этом устройстве. Это не Telegram Premium: режим не меняет аккаунт и не открывает платные функции.</string>
+    <string name="TelegaLocalStyleOpenStars">Открыть Telegram Stars</string>
+    <string name="TelegaLocalStyleStarsNote">Баланс и покупки обрабатываются Telegram. Telega не меняет баланс.</string>
+    <string name="TelegaLocalStyleSignIn">Сначала войди в аккаунт Telegram.</string>
+</resources>

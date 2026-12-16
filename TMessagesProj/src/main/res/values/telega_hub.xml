@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="TelegaHubIntro">Make Telega your own</string>
+    <string name="TelegaHubSearch">Find a Telega setting</string>
+    <string name="TelegaHubAppearance">Appearance</string>
+    <string name="TelegaHubProfile">Profile and Stars</string>
+    <string name="TelegaHubProfileHint">Local decorations and Telegram Stars</string>
+    <string name="TelegaHubEffects">Visual effects</string>
+    <string name="TelegaHubEffectsHint">Chat backgrounds, snow and glass</string>
+    <string name="TelegaHubChats">Chats and messages</string>
+    <string name="TelegaHubMessages">Message display</string>
+    <string name="TelegaHubMessagesHint">Display options and local preferences</string>
+    <string name="TelegaHubTranslate">Translation</string>
+    <string name="TelegaHubTranslateHint">On-device translation and language</string>
+    <string name="TelegaHubArchive">Archive</string>
+    <string name="TelegaHubArchiveHint">Visibility and notification preferences</string>
+    <string name="TelegaHubAntiBot">Bot filters</string>
+    <string name="TelegaHubAntiBotHint">Bot visibility and notifications</string>
+    <string name="TelegaHubTools">Extensions</string>
+    <string name="TelegaHubPlugins">Plugins</string>
+    <string name="TelegaHubPluginsHint">Installed tools, permissions and import</string>
+    <string name="TelegaHubAgent">AI assistant</string>
+    <string name="TelegaHubAgentHint">Assistant connection and settings</string>
+    <string name="TelegaHubAdvanced">Advanced</string>
+    <string name="TelegaHubNetwork">Connection · Experimental</string>
+    <string name="TelegaHubNetworkHint">Connection options and diagnostics</string>
+    <string name="TelegaHubMax">MAX</string>
+    <string name="TelegaHubMaxHint">Open the official web app</string>
+    <string name="TelegaHubNoResults">No matching settings</string>
+</resources>

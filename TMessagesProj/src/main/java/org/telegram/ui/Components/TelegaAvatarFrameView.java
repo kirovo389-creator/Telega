@@ -9,6 +9,7 @@ import android.view.View;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.TelegaSettings;
+import org.telegram.messenger.TelegaLocalStyle;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -37,6 +38,7 @@ public final class TelegaAvatarFrameView extends View {
     private final Paint pixelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint edgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path shape = new Path();
+    private final Paint localStylePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private boolean ownProfile;
 
     public TelegaAvatarFrameView(Context context) {
@@ -88,11 +90,16 @@ public final class TelegaAvatarFrameView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        if (!ownProfile || !TelegaSettings.isAvatarFrameEnabled()) {
-            return;
-        }
+        if (!ownProfile) return;
+        Context context = getContext();
+        boolean localStyle = TelegaLocalStyle.isEnabled(context);
+        if (!localStyle && !TelegaSettings.isAvatarFrameEnabled()) return;
         float size = Math.min(getWidth(), getHeight());
         if (size <= 0) {
+            return;
+        }
+        if (localStyle) {
+            drawLocalStyle(canvas, size, TelegaLocalStyle.getStyle(context));
             return;
         }
         float scale = size / 130f;
@@ -140,5 +147,16 @@ public final class TelegaAvatarFrameView extends View {
         canvas.drawRect(size * 0.23f, size * 0.19f, size * 0.28f, size * 0.24f, pixelPaint);
         canvas.drawRect(size * 0.72f, size * 0.72f, size * 0.76f, size * 0.76f, pixelPaint);
         canvas.restore();
+    }
+    private void drawLocalStyle(Canvas canvas, float size, int style) {
+        float cx = getWidth() / 2f, cy = getHeight() / 2f;
+        boolean aurora = style == TelegaLocalStyle.AURORA;
+        localStylePaint.setStyle(Paint.Style.STROKE);
+        localStylePaint.setStrokeWidth(size * 0.024f);
+        localStylePaint.setColor(aurora ? 0xFF31C4AC : 0xFFD49D35);
+        canvas.drawCircle(cx, cy, size * 0.414f, localStylePaint);
+        localStylePaint.setStrokeWidth(size * 0.013f);
+        localStylePaint.setColor(aurora ? 0xFF9A83F0 : 0xFFFFDA85);
+        canvas.drawCircle(cx, cy, size * 0.454f, localStylePaint);
     }
 }

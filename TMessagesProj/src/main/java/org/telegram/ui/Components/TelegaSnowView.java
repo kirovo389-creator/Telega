@@ -1,6 +1,10 @@
 package org.telegram.ui.Components;
 
 import android.content.Context;
+import android.database.ContentObserver;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -119,9 +123,30 @@ public class TelegaSnowView extends View implements SensorEventListener {
         reseed();
     }
 
+    private boolean motionAllowed = true;
+    private boolean observingMotion;
+    private final ContentObserver motionObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
+        @Override
+        public void onChange(boolean selfChange) {
+            if (isAttachedToWindow()) {
+                updateMotionPreference();
+                refreshMotion();
+            }
+        }
+    };
+
+    private void updateMotionPreference() {
+        motionAllowed = Settings.Global.getFloat(getContext().getContentResolver(),
+                Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f;
+    }
+
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        getContext().getContentResolver().registerContentObserver(Settings.Global.getUriFor(
+                Settings.Global.ANIMATOR_DURATION_SCALE), false, motionObserver);
+        observingMotion = true;
+        updateMotionPreference();
         synchronized (INSTANCES) {
             boolean found = false;
             for (WeakReference<TelegaSnowView> reference : INSTANCES) {
@@ -141,6 +166,10 @@ public class TelegaSnowView extends View implements SensorEventListener {
 
     @Override
     protected void onDetachedFromWindow() {
+        if (observingMotion) {
+            getContext().getContentResolver().unregisterContentObserver(motionObserver);
+            observingMotion = false;
+        }
         super.onDetachedFromWindow();
         synchronized (INSTANCES) {
             for (int i = INSTANCES.size() - 1; i >= 0; i--) {
@@ -183,9 +212,11 @@ public class TelegaSnowView extends View implements SensorEventListener {
     }
 
     private void refreshMotion() {
-        if (!isAttachedToWindow() || getWindowVisibility() != VISIBLE || !isShown()) {
+        lastTime = 0;
+        if (!motionAllowed || !isAttachedToWindow() || getWindowVisibility() != VISIBLE || !isShown()) {
             unregisterSensor();
-        } else {
+        }
+        if (isAttachedToWindow() && getWindowVisibility() == VISIBLE && isShown()) {
             mode = -1;
             invalidate();
         }
@@ -249,6 +280,9 @@ public class TelegaSnowView extends View implements SensorEventListener {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        if (!motionAllowed || !isAttachedToWindow() || getWindowVisibility() != VISIBLE || !isShown()) {
+            return;
+        }
         int m = TelegaSettings.getSnowMode();
         if (m != mode) {
             mode = m;

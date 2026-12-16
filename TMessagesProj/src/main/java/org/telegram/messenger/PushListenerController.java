@@ -130,7 +130,7 @@ public class PushListenerController {
                     if (!Arrays.equals(SharedConfig.pushAuthKeyId, inAuthKeyId)) {
                         onDecryptError();
                         if (BuildVars.LOGS_ENABLED) {
-                            FileLog.d(String.format(Locale.US, tag + " DECRYPT ERROR 2 k1=%s k2=%s, key=%s", Utilities.bytesToHex(SharedConfig.pushAuthKeyId), Utilities.bytesToHex(inAuthKeyId), Utilities.bytesToHex(SharedConfig.pushAuthKey)));
+                            FileLog.d(tag + " PUSH KEY ID MISMATCH");
                         }
                         return;
                     }
@@ -145,7 +145,7 @@ public class PushListenerController {
                     if (!Utilities.arraysEquals(messageKey, 0, messageKeyFull, 8)) {
                         onDecryptError();
                         if (BuildVars.LOGS_ENABLED) {
-                            FileLog.d(String.format(tag + " DECRYPT ERROR 3, key = %s", Utilities.bytesToHex(SharedConfig.pushAuthKey)));
+                            FileLog.d(tag + " PUSH MESSAGE AUTHENTICATION FAILED");
                         }
                         return;
                     }
@@ -1531,7 +1531,7 @@ public class PushListenerController {
                         onDecryptError();
                     }
                     if (BuildVars.LOGS_ENABLED) {
-                        FileLog.e("error in loc_key = " + loc_key + " json " + jsonString);
+                        FileLog.e("error in push loc_key = " + loc_key);
                     }
                     FileLog.e(e);
                 }
@@ -1763,14 +1763,25 @@ public class PushListenerController {
         return null;
     }
 
+    static void recoverMissedPushes() {
+        AndroidUtilities.runOnUIThread(() -> {
+            ApplicationLoader.postInitApplication();
+            Utilities.stageQueue.postRunnable(PushListenerController::requestPushSync);
+        });
+    }
+
     private static void onDecryptError() {
+        requestPushSync();
+        countDownLatch.countDown();
+    }
+
+    private static void requestPushSync() {
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
             if (UserConfig.getInstance(a).isClientActivated()) {
                 ConnectionsManager.onInternalPushReceived(a);
                 ConnectionsManager.getInstance(a).resumeNetworkMaybe();
             }
         }
-        countDownLatch.countDown();
     }
 
     @Keep
@@ -1804,7 +1815,7 @@ public class PushListenerController {
             String currentPushString = SharedConfig.pushString;
             if (!TextUtils.isEmpty(currentPushString)) {
                 if (BuildVars.DEBUG_PRIVATE_VERSION && BuildVars.LOGS_ENABLED) {
-                    FileLog.d("FCM regId = " + currentPushString);
+                    FileLog.d("FCM token already available");
                 }
             } else {
                 if (BuildVars.LOGS_ENABLED) {

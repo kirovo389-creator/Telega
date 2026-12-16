@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="TelegaLocalStyleTitle">Local style</string>
+    <string name="TelegaLocalStyleToggle">Enable avatar frame</string>
+    <string name="TelegaLocalStyleChoose">Choose avatar frame</string>
+    <string name="TelegaLocalStyleGold">Gold</string>
+    <string name="TelegaLocalStyleAurora">Aurora</string>
+    <string name="TelegaLocalStyleNote">Only you see this frame, on this device. It is not Telegram Premium and does not change your account or unlock paid features.</string>
+    <string name="TelegaLocalStyleOpenStars">Open Telegram Stars</string>
+    <string name="TelegaLocalStyleStarsNote">Balance and purchases are handled by Telegram. Telega does not alter your balance.</string>
+    <string name="TelegaLocalStyleSignIn">Sign in to a Telegram account first.</string>
+</resources>

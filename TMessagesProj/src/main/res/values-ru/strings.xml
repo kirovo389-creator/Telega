@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Telega</string>
-    <string name="AppNameBeta">Telegram Beta</string>
+    <string name="AppName">Телега</string>
+    <string name="AppNameBeta">Телега Beta</string>
+    <string name="TelegramVersion">Телега для Android %1$s</string>
+    <string name="StorageUsageTelegram">Телега занимает %s памяти устройства.</string>
+    <string name="StorageUsageTelegramLess">Телега занимает %s памяти устройства.</string>
+    <string name="UpdateTelegram">Обновить Телегу</string>
+    <string name="ClearTelegramCache">Очистить кэш Телеги</string>
+    <string name="TelegramCacheSize">Кэш Телеги: %s</string>
+    <string name="OptimizingTelegram">Оптимизация Телеги…</string>
     <string name="LanguageName">Русский</string>
     <string name="English">Английский</string>
     <string name="LanguageNameInEnglish">Russian</string>

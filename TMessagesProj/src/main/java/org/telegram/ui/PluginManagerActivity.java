@@ -2,274 +2,328 @@ package org.telegram.ui;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.net.Uri;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
-import android.widget.FrameLayout;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Components.LayoutHelper;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Locale;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Local plugin manager. Source files are imported and inspected as text only.
- * Arbitrary Python code is deliberately not executed in the app process.
- */
 public class PluginManagerActivity extends BaseFragment {
     private static final int PICK_PLUGIN = 7401;
-    private static final int MAX_PLUGIN_BYTES = 1024 * 1024;
-    private LinearLayout pluginList;
-    private TextView status;
-    private File pluginDir;
+    private static final int LEGACY_LIMIT = 1024 * 1024;
+    private static final int MAX_FILES = 32;
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
+    private static final TelegaPluginActions BUILTIN = new TelegaPluginActions(
+            "builtin_text", "Редактор текста", "Очистка, регистр и нумерация строк.", "Telega", "1.0",
+            TelegaPluginActions.OPERATIONS);
+
+    private LinearLayout list;
+    private File directory;
+    private SharedPreferences preferences;
+    private boolean destroyed, importing;
+    private int generation;
 
     @Override
     public View createView(Context context) {
-        if (actionBar != null) {
-            actionBar.setBackButtonImage(R.drawable.ic_ab_back);
-            actionBar.setAllowOverlayTitle(true);
-            actionBar.setTitle("Плагины");
-        }
-
-        pluginDir = new File(context.getFilesDir(), "telega_plugins");
-        if (!pluginDir.exists()) pluginDir.mkdirs();
-
-        FrameLayout root = new FrameLayout(context);
-        root.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
-
-        LinearLayout page = new LinearLayout(context);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(16), dp(16), dp(16), dp(16));
-        root.addView(page, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-
-        LinearLayout intro = new LinearLayout(context);
-        intro.setOrientation(LinearLayout.VERTICAL);
-        intro.setPadding(dp(16), dp(16), dp(16), dp(16));
-        intro.setBackground(Theme.createRoundRectDrawable(dp(14), Theme.getColor(Theme.key_windowBackgroundWhite)));
-        page.addView(intro, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-
-        TextView title = new TextView(context);
-        title.setText("Управление плагинами");
-        title.setTextSize(18);
-        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-        intro.addView(title, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-
-        TextView description = new TextView(context);
-        description.setText("Импортируйте файлы .plugin, просматривайте метаданные и управляйте локальной библиотекой. Неизвестный Python-код хранится как текст и не запускается автоматически.");
-        description.setTextSize(14);
-        description.setLineSpacing(dp(2), 1f);
-        description.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
-        LinearLayout.LayoutParams descParams = LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT);
-        descParams.topMargin = dp(8);
-        intro.addView(description, descParams);
-
-        Button importButton = new Button(context);
-        importButton.setText("Импортировать .plugin");
-        importButton.setOnClickListener(v -> openPluginPicker());
-        LinearLayout.LayoutParams importParams = LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, dp(48));
-        importParams.topMargin = dp(12);
-        intro.addView(importButton, importParams);
-
-        status = new TextView(context);
-        status.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
-        status.setTextSize(13);
-        status.setPadding(dp(4), dp(10), dp(4), dp(8));
-        page.addView(status, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-
+        actionBar.setBackButtonImage(R.drawable.ic_ab_back);
+        actionBar.setTitle("Плагины Telega");
+        actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
+            @Override public void onItemClick(int id) { if (id == -1) finishFragment(); }
+        });
+        Context app = context.getApplicationContext();
+        directory = new File(app.getFilesDir(), "telega_plugins");
+        preferences = app.getSharedPreferences("telega_plugins_ui", Context.MODE_PRIVATE);
         ScrollView scroll = new ScrollView(context);
-        scroll.setFillViewport(false);
-        page.addView(scroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
-        pluginList = new LinearLayout(context);
-        pluginList.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(pluginList, new ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
-
-        refreshPlugins();
-        fragmentView = root;
-        return root;
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
+        list = column(context);
+        list.setPadding(dp(16), dp(12), dp(16), dp(16));
+        scroll.addView(list);
+        fragmentView = scroll;
+        refresh();
+        return fragmentView;
     }
 
-    private void openPluginPicker() {
-        try {
+    @Override
+    public void onFragmentDestroy() {
+        destroyed = true;
+        super.onFragmentDestroy();
+    }
+
+    private void refresh() {
+        final int request = ++generation;
+        list.removeAllViews();
+        LinearLayout intro = card();
+        text(intro, "Локальные инструменты", 22, true);
+        text(intro, "Ничего не отправляется из приложения. Python-файлы можно хранить, но они никогда не запускаются.", 14, false);
+        button(intro, importing ? "Импорт…" : "Импортировать файл", () -> {
+            if (importing) return;
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("*/*");
-            intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/octet-stream", "text/plain"});
-            startActivityForResult(intent, PICK_PLUGIN);
-        } catch (Exception e) {
-            Toast.makeText(getParentActivity(), "Не удалось открыть выбор файла", Toast.LENGTH_LONG).show();
-        }
+            try { startActivityForResult(intent, PICK_PLUGIN); }
+            catch (RuntimeException e) { toast("Не удалось открыть выбор файла"); }
+        });
+        text(list, "Встроенные", 15, true);
+        addPlugin(BUILTIN, null);
+        text(list, "Установленные", 15, true);
+        WORKER.execute(() -> {
+            ArrayList<Entry> entries = new ArrayList<>();
+            File[] files = directory.listFiles((dir, name) -> name.endsWith(".plugin") || name.endsWith(TelegaPluginActions.EXTENSION));
+            if (files != null) {
+                Arrays.sort(files, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+                for (int i = 0; i < Math.min(files.length, MAX_FILES); i++) {
+                    File file = files[i];
+                    try (InputStream input = new FileInputStream(file)) {
+                        boolean legacy = file.getName().endsWith(".plugin");
+                        String source = new String(read(input, legacy ? LEGACY_LIMIT : TelegaPluginActions.LIMIT), StandardCharsets.UTF_8);
+                        entries.add(new Entry(file, legacy ? legacy(source) : TelegaPluginActions.parse(source), legacy));
+                    } catch (Exception e) {
+                        entries.add(new Entry(file, null, false));
+                    }
+                }
+            }
+            AndroidUtilities.runOnUIThread(() -> {
+                if (destroyed || generation != request) return;
+                if (entries.isEmpty()) text(list, "Импортированных файлов пока нет.", 14, false);
+                for (Entry entry : entries) {
+                    if (entry.plugin != null && !entry.legacy) addPlugin(entry.plugin, entry.file);
+                    else {
+                        LinearLayout card = card();
+                        text(card, entry.plugin == null ? entry.file.getName() : entry.plugin.name, 17, true);
+                        text(card, entry.legacy ? "Локальный Python-файл · хранится без запуска" : "Некорректный манифест · не активирован", 13, false);
+                        if (entry.plugin != null) details(card, entry.plugin);
+                        removeButton(card, entry.file, null);
+                    }
+                }
+            });
+        });
+    }
+
+    private void addPlugin(TelegaPluginActions plugin, File file) {
+        LinearLayout card = card();
+        text(card, plugin.name, 18, true);
+        text(card, (file == null ? "Встроенный" : "Импортирован с устройства · не проверен Telega")
+                + "\nРазрешения: только текст, введённый вручную", 13, false);
+        details(card, plugin);
+        Switch enabled = new Switch(card.getContext());
+        enabled.setText("Включён");
+        enabled.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        enabled.setMinHeight(dp(48));
+        enabled.setChecked(preferences.getBoolean(plugin.id, file == null));
+        card.addView(enabled);
+        LinearLayout actions = column(card.getContext());
+        for (String action : plugin.actions) button(actions, TelegaPluginActions.label(action), () -> openAction(action));
+        card.addView(actions);
+        actions.setVisibility(enabled.isChecked() ? View.VISIBLE : View.GONE);
+        enabled.setOnCheckedChangeListener((view, checked) -> {
+            preferences.edit().putBoolean(plugin.id, checked).apply();
+            actions.setVisibility(checked ? View.VISIBLE : View.GONE);
+        });
+        if (file != null) removeButton(card, file, plugin.id);
+    }
+
+    private void openAction(String action) {
+        Activity activity = getParentActivity();
+        if (activity == null) return;
+        LinearLayout box = column(activity);
+        box.setPadding(dp(20), 0, dp(20), 0);
+        EditText input = new EditText(activity);
+        input.setHint("Введите или вставьте текст");
+        input.setFilters(new android.text.InputFilter[]{ new android.text.InputFilter.LengthFilter(TelegaPluginActions.MAX_INPUT) });
+        input.setMaxLines(5);
+        box.addView(input);
+        new android.app.AlertDialog.Builder(activity).setTitle(TelegaPluginActions.label(action))
+                .setView(box).setNegativeButton("Отмена", null)
+                .setPositiveButton("Результат", (dialog, which) -> {
+                    String result = TelegaPluginActions.apply(action, input.getText().toString());
+                    new android.app.AlertDialog.Builder(activity).setTitle("Результат")
+                            .setMessage(result).setNegativeButton("Закрыть", null)
+                            .setPositiveButton("Копировать", (d, w) -> {
+                                ClipboardManager clipboard = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+                                if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("Telega", result));
+                            }).show();
+                }).show();
     }
 
     @Override
     public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
         super.onActivityResultFragment(requestCode, resultCode, data);
-        if (requestCode != PICK_PLUGIN || resultCode != android.app.Activity.RESULT_OK || data == null || data.getData() == null) return;
-        Uri uri = data.getData();
-        String name = queryDisplayName(uri);
-        if (name == null || !name.toLowerCase(Locale.ROOT).endsWith(".plugin")) {
-            Toast.makeText(getParentActivity(), "Выберите файл с расширением .plugin", Toast.LENGTH_LONG).show();
-            return;
-        }
-        try {
-            byte[] bytes = readLimited(uri);
-            String source = new String(bytes, StandardCharsets.UTF_8);
-            String id = metadata(source, "__id__");
-            String pluginName = metadata(source, "__name__");
-            if (id == null || !id.matches("[A-Za-z][A-Za-z0-9_-]{1,31}") || pluginName == null || pluginName.trim().isEmpty()) {
-                Toast.makeText(getParentActivity(), "Не найдены корректные __id__ и __name__ в метаданных", Toast.LENGTH_LONG).show();
-                return;
-            }
-            File destination = new File(pluginDir, id + ".plugin");
-            try (FileOutputStream output = new FileOutputStream(destination)) {
-                output.write(bytes);
-            }
-            Toast.makeText(getParentActivity(), "Импортирован: " + pluginName + ". Код сохранён без запуска.", Toast.LENGTH_LONG).show();
-            refreshPlugins();
-        } catch (Exception e) {
-            Toast.makeText(getParentActivity(), "Ошибка импорта: " + e.getMessage(), Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private byte[] readLimited(Uri uri) throws Exception {
-        try (InputStream input = getParentActivity().getContentResolver().openInputStream(uri)) {
-            if (input == null) throw new IllegalStateException("Файл недоступен");
-            java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            int total = 0, read;
-            while ((read = input.read(buffer)) != -1) {
-                total += read;
-                if (total > MAX_PLUGIN_BYTES) throw new IllegalArgumentException("Максимальный размер файла — 1 МБ");
-                output.write(buffer, 0, read);
-            }
-            return output.toByteArray();
-        }
-    }
-
-    private String queryDisplayName(Uri uri) {
-        String path = uri.getLastPathSegment();
-        if (path == null) return null;
-        int slash = path.lastIndexOf('/');
-        if (slash >= 0) path = path.substring(slash + 1);
-        try {
-            android.database.Cursor cursor = getParentActivity().getContentResolver().query(uri, null, null, null, null);
-            if (cursor != null) {
-                try {
-                    int index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
-                    if (cursor.moveToFirst() && index >= 0) path = cursor.getString(index);
-                } finally {
-                    cursor.close();
+        if (requestCode != PICK_PLUGIN || resultCode != Activity.RESULT_OK || data == null || data.getData() == null || importing) return;
+        Activity activity = getParentActivity();
+        if (activity == null) return;
+        final Context app = activity.getApplicationContext();
+        final Uri uri = data.getData();
+        importing = true;
+        refresh();
+        WORKER.execute(() -> {
+            String result;
+            try {
+                String filename = displayName(app, uri).toLowerCase(Locale.ROOT);
+                final boolean legacy = filename.endsWith(".plugin");
+                if (!legacy && !filename.endsWith(TelegaPluginActions.EXTENSION)) {
+                    throw new IllegalArgumentException("Выберите .telega-plugin или .plugin");
                 }
+                final byte[] bytes;
+                try (InputStream input = app.getContentResolver().openInputStream(uri)) {
+                    bytes = read(input, legacy ? LEGACY_LIMIT : TelegaPluginActions.LIMIT);
+                }
+                final String source = new String(bytes, StandardCharsets.UTF_8);
+                final TelegaPluginActions plugin = legacy ? legacy(source) : TelegaPluginActions.parse(source);
+                if (!directory.isDirectory() && !directory.mkdirs()) throw new IllegalStateException("Нет локального хранилища");
+                File[] files = directory.listFiles((d, n) -> n.endsWith(".plugin") || n.endsWith(TelegaPluginActions.EXTENSION));
+                if (files == null || files.length >= MAX_FILES) throw new IllegalStateException("Достигнут лимит установок");
+                File target = new File(directory, plugin.id + (legacy ? ".plugin" : TelegaPluginActions.EXTENSION));
+                if (target.exists()) throw new IllegalArgumentException("ID уже установлен. Сначала удалите старый файл.");
+                File pending = File.createTempFile("import-", ".tmp", directory);
+                try {
+                    try (java.io.FileOutputStream out = new java.io.FileOutputStream(pending)) { out.write(bytes); }
+                    if (!pending.renameTo(target)) throw new IllegalStateException("Не удалось сохранить файл");
+                } finally { pending.delete(); }
+                result = legacy ? "Файл сохранён без запуска" : "Плагин установлен. Включите его вручную.";
+            } catch (Exception e) {
+                result = e instanceof IllegalArgumentException ? e.getMessage() : "Не удалось импортировать файл";
             }
-        } catch (Exception ignore) {}
-        return path;
+            final String message = result;
+            AndroidUtilities.runOnUIThread(() -> {
+                importing = false;
+                if (!destroyed) { toast(message); refresh(); }
+            });
+        });
     }
 
-    private String metadata(String source, String key) {
-        Pattern pattern = Pattern.compile("(?m)^\\s*" + Pattern.quote(key) + "\\s*=\\s*(['\"])(.*?)\\1");
-        Matcher matcher = pattern.matcher(source);
-        return matcher.find() ? matcher.group(2).trim() : null;
+    private void removeButton(LinearLayout card, File file, String id) {
+        button(card, "Удалить", () -> {
+            Activity activity = getParentActivity();
+            if (activity == null) return;
+            new android.app.AlertDialog.Builder(activity).setTitle("Удалить локальный файл?")
+                    .setNegativeButton("Отмена", null).setPositiveButton("Удалить", (d, w) -> WORKER.execute(() -> {
+                        boolean removed = file.delete();
+                        if (removed && id != null) preferences.edit().remove(id).apply();
+                        AndroidUtilities.runOnUIThread(() -> {
+                            if (!destroyed) { toast(removed ? "Файл удалён" : "Не удалось удалить файл"); refresh(); }
+                        });
+                    })).show();
+        });
     }
 
-    private void refreshPlugins() {
-        if (pluginList == null || pluginDir == null) return;
-        pluginList.removeAllViews();
-        File[] files = pluginDir.listFiles((dir, name) -> name.toLowerCase(Locale.ROOT).endsWith(".plugin"));
-        if (files == null || files.length == 0) {
-            status.setText("Плагины не установлены");
-            TextView empty = new TextView(getContext());
-            empty.setText("Импортированные плагины появятся здесь.");
-            empty.setTextSize(14);
-            empty.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
-            empty.setPadding(dp(8), dp(12), dp(8), dp(12));
-            pluginList.addView(empty);
-            return;
+    private static byte[] read(InputStream input, int limit) throws Exception {
+        if (input == null) throw new IllegalArgumentException("Файл недоступен");
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        byte[] buffer = new byte[4096];
+        int n;
+        while ((n = input.read(buffer)) != -1) {
+            if (output.size() + n > limit) throw new IllegalArgumentException("Файл слишком большой");
+            output.write(buffer, 0, n);
         }
-        status.setText("Файлов: " + files.length + " · запуск Python-кода отключён");
-        java.util.Arrays.sort(files, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
-        for (File file : files) {
-            String source = readText(file);
-            String id = metadata(source, "__id__");
-            String name = metadata(source, "__name__");
-            String version = metadata(source, "__version__");
-            String author = metadata(source, "__author__");
-            String description = metadata(source, "__description__");
-            LinearLayout card = new LinearLayout(getContext());
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(dp(14), dp(12), dp(14), dp(12));
-            card.setBackground(Theme.createRoundRectDrawable(dp(12), Theme.getColor(Theme.key_windowBackgroundWhite)));
-            LinearLayout.LayoutParams cardParams = LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT);
-            cardParams.bottomMargin = dp(8);
-            pluginList.addView(card, cardParams);
-
-            TextView pluginTitle = new TextView(getContext());
-            pluginTitle.setText(name == null ? file.getName() : name);
-            pluginTitle.setTextSize(16);
-            pluginTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-            pluginTitle.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-            card.addView(pluginTitle, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-
-            TextView details = new TextView(getContext());
-            StringBuilder info = new StringBuilder();
-            info.append("ID: ").append(id == null ? "не определён" : id);
-            info.append(" · версия ").append(version == null ? "1.0" : version);
-            if (author != null) info.append("\nАвтор: ").append(author);
-            if (description != null) info.append("\n").append(description);
-            info.append("\nPython-код не исполняется");
-            details.setText(info.toString());
-            details.setTextSize(13);
-            details.setLineSpacing(dp(2), 1f);
-            details.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
-            LinearLayout.LayoutParams detailParams = LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT);
-            detailParams.topMargin = dp(6);
-            card.addView(details, detailParams);
-
-            Button delete = new Button(getContext());
-            delete.setText("Удалить файл");
-            delete.setOnClickListener(v -> new android.app.AlertDialog.Builder(getParentActivity())
-                    .setTitle("Удалить плагин?")
-                    .setMessage("Файл " + file.getName() + " будет удалён из локального хранилища.")
-                    .setNegativeButton("Отмена", null)
-                    .setPositiveButton("Удалить", (dialog, which) -> {
-                        if (file.delete()) {
-                            Toast.makeText(getParentActivity(), "Файл удалён", Toast.LENGTH_SHORT).show();
-                            refreshPlugins();
-                        } else {
-                            Toast.makeText(getParentActivity(), "Не удалось удалить файл", Toast.LENGTH_LONG).show();
-                        }
-                    }).show());
-            LinearLayout.LayoutParams deleteParams = LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, dp(44));
-            deleteParams.topMargin = dp(6);
-            card.addView(delete, deleteParams);
-        }
+        return output.toByteArray();
     }
 
-    private String readText(File file) {
-        try (InputStream input = new java.io.FileInputStream(file)) {
-            java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream();
-            byte[] buffer = new byte[4096];
-            int read;
-            while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
-            return new String(output.toByteArray(), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            return "";
+    private static String displayName(Context context, Uri uri) {
+        try (android.database.Cursor cursor = context.getContentResolver().query(uri,
+                new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst() && cursor.getString(0) != null) return cursor.getString(0);
+        } catch (RuntimeException ignored) { }
+        String fallback = uri.getLastPathSegment();
+        return fallback == null ? "" : fallback;
+    }
+
+    private static TelegaPluginActions legacy(String source) {
+        String id = metadata(source, "__id__"), name = metadata(source, "__name__");
+        if (!id.matches("[A-Za-z][A-Za-z0-9_-]{1,31}") || name.isEmpty()) {
+            throw new IllegalArgumentException("Нет корректных __id__ и __name__");
+        }
+        return new TelegaPluginActions(id, name, metadata(source, "__description__"), metadata(source, "__author__"), metadata(source, "__version__"));
+    }
+
+    private static String metadata(String source, String key) {
+        Matcher match = Pattern.compile("(?m)^[ \\t]*" + key + "[ \\t]*=[ \\t]*(['\"])([^\\r\\n]{0,240}?)\\1").matcher(source);
+        return match.find() ? match.group(2).replaceAll("[\\p{Cc}\\p{Cf}]", "").trim() : "";
+    }
+
+    private LinearLayout card() {
+        LinearLayout card = column(list.getContext());
+        card.setPadding(dp(16), dp(12), dp(16), dp(12));
+        card.setBackground(Theme.createRoundRectDrawable(dp(16), Theme.getColor(Theme.key_windowBackgroundWhite)));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(10);
+        list.addView(card, params);
+        return card;
+    }
+
+    private void details(LinearLayout card, TelegaPluginActions plugin) {
+        String info = plugin.id + (plugin.version.isEmpty() ? "" : " · " + plugin.version);
+        if (!plugin.author.isEmpty()) info += "\nАвтор: " + plugin.author;
+        if (!plugin.description.isEmpty()) info += "\n" + plugin.description;
+        text(card, info, 13, false);
+    }
+
+    private static LinearLayout column(Context context) {
+        LinearLayout parent = new LinearLayout(context);
+        parent.setOrientation(LinearLayout.VERTICAL);
+        return parent;
+    }
+
+    private static void text(LinearLayout parent, String value, int size, boolean heading) {
+        TextView view = new TextView(parent.getContext());
+        view.setText(value);
+        view.setTextSize(size);
+        view.setPadding(0, dp(4), 0, dp(4));
+        view.setTextColor(Theme.getColor(heading ? Theme.key_windowBackgroundWhiteBlackText : Theme.key_windowBackgroundWhiteGrayText));
+        if (heading) view.setTypeface(Typeface.DEFAULT_BOLD);
+        parent.addView(view);
+    }
+
+    private static void button(LinearLayout parent, String value, Runnable action) {
+        Button view = new Button(parent.getContext());
+        view.setText(value);
+        view.setAllCaps(false);
+        view.setMinHeight(dp(48));
+        view.setOnClickListener(v -> action.run());
+        parent.addView(view);
+    }
+
+    private void toast(String message) {
+        Activity activity = getParentActivity();
+        if (activity != null) Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
+    }
+
+    private static final class Entry {
+        final File file;
+        final TelegaPluginActions plugin;
+        final boolean legacy;
+        Entry(File file, TelegaPluginActions plugin, boolean legacy) {
+            this.file = file; this.plugin = plugin; this.legacy = legacy;
         }
     }
 }

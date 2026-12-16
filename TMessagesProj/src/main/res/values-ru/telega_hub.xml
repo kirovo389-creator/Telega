@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="TelegaHubIntro">Настрой Telega под себя</string>
+    <string name="TelegaHubSearch">Найти настройку Telega</string>
+    <string name="TelegaHubAppearance">Оформление</string>
+    <string name="TelegaHubProfile">Профиль и звёзды</string>
+    <string name="TelegaHubProfileHint">Локальное оформление и звёзды Telegram</string>
+    <string name="TelegaHubEffects">Визуальные эффекты</string>
+    <string name="TelegaHubEffectsHint">Фоны чатов, снег и стекло</string>
+    <string name="TelegaHubChats">Чаты и сообщения</string>
+    <string name="TelegaHubMessages">Отображение сообщений</string>
+    <string name="TelegaHubMessagesHint">Отображение и локальные параметры</string>
+    <string name="TelegaHubTranslate">Перевод</string>
+    <string name="TelegaHubTranslateHint">Перевод на устройстве и выбор языка</string>
+    <string name="TelegaHubArchive">Архив</string>
+    <string name="TelegaHubArchiveHint">Видимость и настройки уведомлений</string>
+    <string name="TelegaHubAntiBot">Фильтры ботов</string>
+    <string name="TelegaHubAntiBotHint">Видимость ботов и уведомления</string>
+    <string name="TelegaHubTools">Расширения</string>
+    <string name="TelegaHubPlugins">Плагины</string>
+    <string name="TelegaHubPluginsHint">Установленные инструменты, разрешения и импорт</string>
+    <string name="TelegaHubAgent">ИИ-ассистент</string>
+    <string name="TelegaHubAgentHint">Подключение и настройки ассистента</string>
+    <string name="TelegaHubAdvanced">Дополнительно</string>
+    <string name="TelegaHubNetwork">Подключение · Экспериментально</string>
+    <string name="TelegaHubNetworkHint">Параметры подключения и диагностика</string>
+    <string name="TelegaHubMax">MAX</string>
+    <string name="TelegaHubMaxHint">Открыть официальную веб-версию</string>
+    <string name="TelegaHubNoResults">Подходящих настроек нет</string>
+</resources>

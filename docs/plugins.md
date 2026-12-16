@@ -1,15 +1,29 @@
-# Telega plugin format (initial implementation)
+# Telega plugins
 
-Telega's plugin manager imports local `.plugin` files, parses static metadata and stores them in the app-private `files/telega_plugins` directory. It does not execute Python source or download remote code.
+The Telega settings link to the plugin manager. Its built-in text editor
+operates only on text the user enters into its own dialog. Results are not
+stored or sent. The clipboard is only written when the user explicitly taps
+Copy. Imported declarative plugins are disabled until enabled by the user.
 
-A source file may declare the metadata used by exteraGram-style plugins:
+Save the following as `example.telega-plugin` and import it:
 
-```python
-__id__ = "sample_plugin"
-__name__ = "Sample Plugin"
-__description__ = "Example metadata"
-__author__ = "Your name"
-__version__ = "1.0.0"
+```json
+{
+  "schema": 1,
+  "id": "sample_cleanup",
+  "name": "Text cleanup",
+  "version": "1.0",
+  "author": "Example",
+  "description": "Small tools for cleaning pasted text.",
+  "actions": ["trim_lines", "remove_empty_lines"]
+}
 ```
 
-The manager validates `__id__` and `__name__`, enforces a 1 MiB import limit, and displays the available metadata. This is an import/management foundation, not yet a compatible Python runtime: BasePlugin lifecycle, request/message hooks, settings widgets, and Xposed-style Java hooks are not enabled. Do not treat a plugin file as trusted merely because its metadata is valid.
+Allowed actions: `trim_lines`, `remove_empty_lines`, `lowercase`,
+`uppercase`, and `number_lines`. These select fixed app code, not user code.
+There is no network, chat or session access, execution, or hook mechanism.
+A manifest is limited to 32 KiB and must use a unique ID.
+
+Legacy `.plugin` files (up to 1 MiB) remain importable as metadata only;
+Telega does not execute Python or claim exteraGram SDK compatibility.
+Imports and removal use app-private storage and are not synced.
